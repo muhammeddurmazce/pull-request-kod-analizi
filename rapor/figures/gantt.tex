@@ -1,0 +1,36 @@
+\resizebox{\linewidth}{!}{%
+\begin{ganttchart}[
+    time slot format=isodate,
+    x unit=0.09cm,
+    y unit chart=0.6cm,
+    y unit title=0.6cm,
+    title height=1,
+    bar height=0.55,
+    bar/.append style={draw=black, fill=white},
+    group/.append style={draw=black, fill=black},
+    milestone/.append style={draw=black, fill=black},
+    bar label font=\small,
+    milestone label font=\small\bfseries,
+    today=2026-12-04,
+    today label={4 Ara},
+    today rule/.style={draw=black, dashed, thick}
+  ]{2026-09-28}{2026-12-31}
+  \gantttitle{}{3}
+  \gantttitle{Ekim 2026}{31}
+  \gantttitle{Kasım 2026}{30}
+  \gantttitle{Aralık 2026}{31} \\
+  \ganttbar[bar/.append style={fill=gray!45}]{İP1 Literatür taraması ve test veri kümeleri}{2026-09-28}{2026-10-31} \\
+  \ganttbar[bar/.append style={fill=gray!45}]{İP2 Tespit boru hattı (fetch, detect)}{2026-10-01}{2026-10-20} \\
+  \ganttbar[bar/.append style={fill=gray!45}]{İP3 Doğrulayıcı ajan ve kural katmanı}{2026-10-08}{2026-10-20} \\
+  \ganttbar[bar/.append style={fill=gray!45}]{İP4 Bitbucket entegrasyonu ve tablo yorumu}{2026-10-14}{2026-10-25} \\
+  \ganttbar[bar/.append style={fill=gray!45}]{İP5 Rakip araç incelemesi}{2026-10-20}{2026-11-06} \\
+  \ganttbar[bar/.append style={fill=gray!45}]{İP6 Ara Rapor 1}{2026-10-19}{2026-11-06} \\
+  \ganttmilestone{AR1 teslimi}{2026-11-06} \\
+  \ganttbar{İP7 Benchmark yükleyici, dosya düzeyi metrik, süre}{2026-11-07}{2026-11-22} \\
+  \ganttbar{İP8 Karşılaştırmalı deneyler}{2026-11-16}{2026-12-13} \\
+  \ganttbar{İP9 Ajan ve istem iyileştirmeleri (duyarlılık)}{2026-11-23}{2026-12-27} \\
+  \ganttbar{İP10 Ara Rapor 2}{2026-11-09}{2026-12-04} \\
+  \ganttmilestone{AR2 teslimi}{2026-12-04} \\
+  \ganttbar{İP11 Final raporu, poster ve video}{2026-12-03}{2026-12-04}
+\end{ganttchart}%
+}

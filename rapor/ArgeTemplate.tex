@@ -1,0 +1,1156 @@
+\documentclass[11pt,a4paper]{article}
+
+% =====================================================================
+%   PAKETLER (Önce paketler yüklenmelidir)
+% =====================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,left=2.7cm,right=2.7cm,top=2.8cm,bottom=2.8cm,headsep=12pt,headheight=14pt]{geometry}
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+\IfFileExists{lmodern.sty}{\usepackage{microtype}}{\usepackage[expansion=false]{microtype}}
+
+\usepackage{etoolbox}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{titling}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise]{cleveref}
+\usepackage{csquotes}
+\usepackage{setspace}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage[numbers,sort&compress]{natbib}
+
+% shorthands=off: Türkçe babel kısayolları (= : !) TikZ/pgfgantt ve
+% anahtar=değer seçenekleriyle çakışmasın diye kapatılmıştır.
+\usepackage[turkish,english,shorthands=off]{babel}
+
+% --- Şekiller için eklenen paketler ---
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,babel}
+\usepackage{pgfgantt}
+
+% =====================================================================
+%   KONTROL BAYRAĞI / CONTROL FLAG
+% =====================================================================
+%   DİL VE DERS BAYRAĞI:
+%     1 = Türkçe kapak / üst bilgi / başlıklar ve BLM3010 -- Bilgisayar Projesi
+%     0 = İngilizce kapak / üst bilgi / başlıklar ve BLM9000 -- Bitirme Çalışması
+%    Aşağıdaki DILBAYRAGI{1} kısmını dersinize göre 0 ya da 1 olarak derse göre seçiniz
+% -------------------------------------------------------------
+\def\DILBAYRAGI{1}
+
+\newtoggle{TURKCE}
+\newtoggle{BLMUC}
+
+\ifnum\DILBAYRAGI=1
+  \toggletrue{TURKCE}
+  \toggletrue{BLMUC}
+  \selectlanguage{turkish}
+\else
+  \togglefalse{TURKCE}
+  \togglefalse{BLMUC}
+  \selectlanguage{english}
+\fi
+
+% =====================================================================
+%   ŞEKİL BAYRAĞI
+% =====================================================================
+%   \toggletrue{SEKILTIKZ}  : blok şeması ve Gantt TikZ ile çizilir (figures/*.tex)
+%   \togglefalse{SEKILTIKZ} : PNG sürümleri kullanılır (assets/*.png)
+% -------------------------------------------------------------
+\newtoggle{SEKILTIKZ}
+\toggletrue{SEKILTIKZ}
+
+% --- Dil bayrağına göre İçindekiler / Şekil / Tablo başlıkları ---
+\iftoggle{TURKCE}{
+  \renewcommand{\contentsname}{İçindekiler}
+  \renewcommand{\listfigurename}{Şekiller}
+  \renewcommand{\listtablename}{Tablolar}
+  \renewcommand{\figurename}{Şekil}
+  \renewcommand{\tablename}{Tablo}
+}{
+  \renewcommand{\contentsname}{Contents}
+  \renewcommand{\listfigurename}{List of Figures}
+  \renewcommand{\listtablename}{List of Tables}
+  \renewcommand{\figurename}{Figure}
+  \renewcommand{\tablename}{Table}
+}
+
+% =====================================================================
+%   RENK PALETİ
+% =====================================================================
+\definecolor{anacolor}{RGB}{0,0,0}
+\definecolor{vurgucolor}{RGB}{0,0,0}
+\definecolor{acikgri}{RGB}{245,245,245}
+\definecolor{kodgri}{RGB}{250,250,250}
+\definecolor{cizgi}{RGB}{0,0,0}
+
+% =====================================================================
+%   BAŞLIK BİÇİMLERİ
+% =====================================================================
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{anacolor}}
+  {\thesection}{0.6em}{}
+  [\vspace{-2pt}{\color{cizgi}\titlerule[1.1pt]}]
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{anacolor!85!black}}
+  {\thesubsection}{0.6em}{}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{vurgucolor}}
+  {\thesubsubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{22pt}{12pt}
+\titlespacing*{\subsection}{0pt}{14pt}{8pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{6pt}
+
+% =====================================================================
+%   ÜST / ALT BİLGİ (HEADER / FOOTER)
+% =====================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\fancyhead[L]{\small\color{gray}\projebasligikisa}
+\fancyhead[R]{\small\color{gray}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{gray}\thepage}
+
+\fancypagestyle{ilksayfa}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\color{gray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.3pt}
+}
+
+% =====================================================================
+%   KOD BLOKLARI (listings)
+% =====================================================================
+\lstdefinestyle{kodstil}{
+  backgroundcolor=\color{kodgri},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{anacolor}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{vurgucolor},
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{cizgi},
+  framesep=6pt,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b,
+  % pdfLaTeX'te Türkçe karakterlerin kod bloklarında doğru basılması için:
+  extendedchars=true,
+  literate={ı}{{\i}}1 {İ}{{\.I}}1 {ş}{{\c{s}}}1 {Ş}{{\c{S}}}1
+           {ç}{{\c{c}}}1 {Ç}{{\c{C}}}1 {ğ}{{\u{g}}}1 {Ğ}{{\u{G}}}1
+           {ö}{{\"o}}1 {Ö}{{\"O}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+}
+\lstset{style=kodstil}
+\renewcommand{\lstlistingname}{Yarı Kod}
+
+% =====================================================================
+%   BİLGİ KUTUSU
+% =====================================================================
+\newtcolorbox{bilgikutu}[1][]{
+  colback=acikgri, colframe=anacolor,
+  boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\color{white}, colbacktitle=anacolor,
+  #1
+}
+
+% =====================================================================
+%   KAPAK SAYFASI METİNLERİ / COVER PAGE TEXT
+% =====================================================================
+\newcommand{\txtUniversite}{\iftoggle{TURKCE}{YILDIZ TEKNİK ÜNİVERSİTESİ}{YILDIZ TECHNICAL UNIVERSITY}}
+\newcommand{\txtFakulte}{\iftoggle{TURKCE}{ELEKTRİK-ELEKTRONİK FAKÜLTESİ}{Faculty of Electrical and Electronics}}
+\newcommand{\txtBolum}{\iftoggle{TURKCE}{Bilgisayar Mühendisliği Bölümü}{Department of Computer Engineering}}
+
+\newcommand{\txtRaporTuru}{%
+  \iftoggle{BLMUC}{%
+    \iftoggle{TURKCE}{BLM3010 -- Bilgisayar Projesi}{BLM3010 -- Computer Project}%
+  }{%
+    \iftoggle{TURKCE}{BLM9000 -- Bitirme Çalışması}{BLM9000 -- Graduation Thesis}%
+  }%
+}
+
+\newcommand{\txtOgrenciNo}{\iftoggle{TURKCE}{Öğrenci No}{Student ID}}
+\newcommand{\txtDanismanEt}{\iftoggle{TURKCE}{Danışman}{Advisor}}
+\newcommand{\txtAyYil}{\iftoggle{TURKCE}{Aralık 2026}{December 2026}}
+
+% =====================================================================
+%   BAŞLIK / YAZAR BİLGİLERİ
+% =====================================================================
+\newcommand{\projebasligikisa}{\txtRaporTuru}
+
+\title{\vspace{-1.2cm}
+  {\color{anacolor}\rule{\linewidth}{1.3pt}}\\[10pt]
+  {\Huge\bfseries\color{anacolor} PULL REQUEST KOD ANALİZİ}\\[6pt]
+  {\large\color{vurgucolor} Yerel Açık Ağırlıklı Dil Modelleriyle Pull Request Kusur Tespiti}\\[10pt]
+  {\color{anacolor}\rule{\linewidth}{1.3pt}}\\[4pt]
+  {\normalsize \txtBolum\ -- \txtRaporTuru}
+}
+
+\author{
+  \large \textbf{Muhammed DURMAZ} \\[2pt]
+  \small \txtOgrenciNo: 23011037\\[6pt]
+  \large \textbf{Hakan Vehbi DEMİR} \\[2pt]
+  \small \txtOgrenciNo: 24011054\\[10pt]
+  \large \textbf{\txtDanismanEt:} Prof. Dr. Banu DİRİ \\[14pt]
+  \normalsize \txtUniversite \\
+  \normalsize \txtFakulte\ -- \txtBolum
+}
+
+\date{\normalsize \txtAyYil}
+
+% =====================================================================
+%   BELGE BAŞLANGICI
+% =====================================================================
+\begin{document}
+
+\pagenumbering{gobble}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{0.5cm}
+
+\resizebox{5cm}{!}{\includegraphics{assets/logo.png}}\\[1cm]
+
+{\large \txtUniversite}\\[2pt]
+{\large \txtFakulte}\\[2pt]
+{\large \txtBolum}\\[2.2cm]
+
+{\color{anacolor}\rule{0.85\linewidth}{1.4pt}}\\[14pt]
+{\Huge\bfseries\color{anacolor} PULL REQUEST\\[4pt] KOD ANALİZİ}\\[10pt]
+{\large Yerel Açık Ağırlıklı Dil Modelleriyle Pull Request Kusur Tespiti}\\[12pt]
+{\color{anacolor}\rule{0.85\linewidth}{1.4pt}}\\[1.4cm]
+
+{\Large \txtRaporTuru}\\[1.8cm]
+
+\begin{tabular}{c@{\hspace{2.5cm}}c}
+\large \textbf{Muhammed DURMAZ} & \large \textbf{Hakan Vehbi DEMİR} \\
+\small \txtOgrenciNo: 23011037 & \small \txtOgrenciNo: 24011054
+\end{tabular}\\[1.4cm]
+
+\begin{tabular}{c}
+\large \textbf{\txtDanismanEt} \\
+Prof. Dr. Banu DİRİ
+\end{tabular}
+
+\vfill
+
+{\normalsize \txtAyYil}\\[0.6cm]
+
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+% ---------------- ÖZET VE ABSTRACT ----------------
+\section*{Özet}
+\addcontentsline{toc}{section}{Özet}
+
+Kod incelemesi, yazılımdaki kusurların ana dala alınmadan önce yakalanmasını amaçlar, ancak inceleyicinin zamanı ve dikkati sınırlıdır. Büyük dil modelleri bu işi destekleyebilir, fakat yaygın kullanılan modellerin çoğu bulut üzerinde çalışır ve kaynak kodunu dışarı gönderemeyen kurumlar tarafından kullanılamaz. Bu projede, yerel bir sunucuda çalışan açık ağırlıklı bir dil modeliyle \textit{pull request} (PR) değişikliklerindeki kusurları bulan bir sistem geliştirilmiştir. Sistem PR'ları GitHub veya Bitbucket Cloud üzerinden okur, \texttt{qwen3.8:27b} modelini Ollama ile çalıştırır ve her bulguyu dosya, satır, tür ve seviye bilgisiyle tek bir yorumda listeler.
+
+Yanlış alarmları azaltmak için tespit ile doğrulama birbirinden ayrılmıştır. Modelin ürettiği her iddia, salt okunur araçlar kullanan bir doğrulayıcı ajan tarafından iki farklı soruyla incelenir ve yalnızca iki incelemede de kanıtlanan iddialar yayımlanır. Modelden bağımsız dört kural da yapılandırma, test ve gizli bilgi hatalarını denetler. Sistem, ekip tarafından hazırlanan iki sentetik veri kümesindeki toplam 154 PR ile sınanmıştır. 110 PR'lık Halka veri kümesinde konum düzeyinde 0,79 kesinlik, 0,94 duyarlılık ve 0,86 F1 elde edilmiştir. Doğrulama ve yayımlama adımları bu kümede yanlış alarm sayısını 55'ten 12'ye indirmiştir. Çok kusurlu PR'lar içeren Zincir geliştirme kümesinde F1 0,69, 10 etiketli ayrılmış test kümesinde ise 0,59 olmuştur. Sonuçlar, doğrulama adımının yerel modellerle kesinliği artırdığını, birden çok kusur içeren PR'larda ise duyarlılığın geliştirilmesi gerektiğini göstermektedir.
+
+\vspace{0.3cm}
+\noindent\textbf{Anahtar kelimeler:} kod incelemesi, pull request, büyük dil modelleri, kusur tespiti, doğrulayıcı ajan, yerel çalıştırma
+
+\newpage
+\selectlanguage{english}
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+Code review aims to catch defects before a change reaches the main branch, but reviewers have limited time and attention. Large language models can support this work, yet most widely used models run in the cloud and are not an option for organizations that cannot send their source code outside. In this project, we developed a system that finds defects in pull requests (PRs) with an open-weight language model running on a local server. The system reads PRs from GitHub or Bitbucket Cloud, runs the \texttt{qwen3.8:27b} model through Ollama, and lists each finding with its file, line, type and severity in a single comment.
+
+To reduce false alarms, detection is separated from verification. A verifier agent with read-only tools examines every claim under two different questions, and only claims established in both are published. Four rules that need no model also check for configuration, test and secret-handling mistakes. The system was evaluated on 154 PRs from two synthetic datasets prepared by the team. On the Halka dataset of 110 PRs, it reached a precision of 0.79, a recall of 0.94 and an F1 score of 0.86 at the location level. The verification and publishing steps reduced false alarms on this dataset from 55 to 12. The F1 score was 0.69 on the Zincir development set, which contains PRs with multiple defects, and 0.59 on the held-out test set of 10 labels. The results show that verification improves precision with a local model, while recall still needs improvement on PRs that contain several defects.
+
+\vspace{0.3cm}
+\noindent\textbf{Keywords:} code review, pull request, large language models, defect detection, verifier agent, on-premise inference
+
+\newpage
+% ---------------- İÇİNDEKİLER ----------------
+\selectlanguage{turkish}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =====================================================================
+%   BÖLÜM-1: GİRİŞ
+% =====================================================================
+\section{Giriş}
+Yazılım geliştirme yaşam döngüsünde kodun kalitesini, doğruluğunu ve güvenliğini korumanın en kritik aşamalarından biri kod incelemesidir. Sürekli entegrasyon süreçlerinin yaygınlaşmasıyla beraber, değişikliklerin ana kod tabanına dahil edilmeden otomatik ve insan destekli mekanizmalarla denetlenmesi bir zorunluluk haline gelmiştir.
+\label{sec:giris}
+
+\subsection{Amaç ve Kapsam}
+\label{subsec:amac_kapsam}
+
+Modern yazılım geliştirme süreçlerinde kod değişiklikleri, ana dala alınmadan önce bir \textit{pull request} (PR) üzerinden gözden geçirilir. Kod incelemesinin temel beklentisi kusurların erken yakalanmasıdır. Ancak Microsoft'un yaptığı gözlemsel çalışmada incelemelerin beklenenden daha az kusur ortaya çıkardığı ve inceleyicinin değişikliği anlamakta zorlandığı raporlanmıştır \cite{bacchelli2013}. İnceleme kapsamı ve katılımı düşük olan bileşenlerde sürüm sonrası kusurların arttığı da gösterilmiştir \cite{mcintosh2016}. Bu nedenle inceleyiciye riskli satırları gösteren otomatik bir destek, inceleme kalitesini doğrudan etkileyebilecek bir ihtiyaçtır.
+
+Son yıllarda büyük dil modelleri (\textit{Large Language Model}, LLM) kod inceleme otomasyonunda yaygınlaşmıştır \cite{hou2024}. Endüstride kullanılan güçlü modellerin çoğu ise bulut tabanlı kapalı servislerdir. Veri gizliliği ve sıkı güvenlik prosedürleri nedeniyle kaynak kodunu kurum dışına çıkaramayan kuruluşlar bu servisleri kullanamaz. Bu projenin amacı, söz konusu kurumlar için \textbf{tamamen kurum içi (on-premise) sunucularda, açık ağırlıklı dil modelleriyle çalışan, ajan tabanlı bir PR analiz sistemi} geliştirmektir. Geliştirilen sistem bu raporda \textbf{PR Kod Analizi} olarak adlandırılmaktadır.
+
+Projenin kapsamı ve sınırları şunlardır:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Yalnızca değişiklik incelenir.} Depodaki mevcut kodun hatasız olduğu varsayılır. Analiz yalnızca PR ile gelen değişikliğin \emph{eklediği} kusurlara ve güvenlik zafiyetlerine odaklanır.
+  \item \textbf{Küçük ve orta boyutlu modeller kullanılır.} Yerel donanım sınırları nedeniyle çok büyük (\textit{frontier}) modeller yerine yerel sunucuda çalışabilen açık ağırlıklı modeller kullanılır. Model, Ollama sunucusu üzerinden çağrılır \cite{ollama}.
+  \item \textbf{Yalnızca bulgu raporlanır.} Sistem, kodu değiştirmeye yönelik öneri veya mimari yorum üretmez. Çıktı, ilgili PR'ın altına yazılan tek bir tablo yorumudur: seviye, kusur türü, \texttt{dosya:satır} ve kısa açıklama.
+  \item \textbf{Uygulama alanı.} Python projeleri hedeflenmiştir. PR'lar varsayılan olarak GitHub'dan \cite{githubapi}, istenirse Bitbucket Cloud'dan \cite{bitbucketapi} okunur.
+\end{itemize}
+
+Bulgular, sabit bir kusur kataloğundaki türlerden biriyle etiketlenir. Modelin tespit isteminde 74 tür yer alır; kural katmanı ve değerlendirme etiketlerinde kullanılan 2 ek türle (\texttt{business\_logic}, \texttt{removed\_network\_config}) birlikte seviye tablosunda toplam 76 tür tanımlıdır. Her türün seviyesi türün kendisine bağlıdır ve ayrı bir seviye tablosundan okunur. Türlerin seviyelere dağılımı Tablo~\ref{tbl:katalog}'de özetlenmiştir. Sabit katalog sayesinde bir bulgunun yalnızca yeri değil türü de nesnel olarak ölçülebilir.
+
+\begin{table}[H]
+\centering
+\caption{Seviye tablosundaki kusur türlerinin dağılımı (76 tür)}
+\label{tbl:katalog}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xc>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Seviye} & \textbf{Tanım} & \textbf{Tür sayısı} & \textbf{Örnek türler} \\
+\midrule
+HIGH   & Kötüye kullanılabilir bir açık; veri, para veya bütünlük kaybı & 22 & \texttt{sql\_injection}, \texttt{missing\_authz\_check} \\
+MEDIUM & Çalışma anında yanlış davranan kod & 40 & \texttt{swallowed\_exception}, \texttt{off\_by\_one} \\
+LOW    & Bakım ve test kalitesini düşüren değişiklik & 14 & \texttt{missing\_assertion}, \texttt{unused\_symbol} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Projenin ölçülebilir çıktıları, öneri formunda tanımlandığı gibi kesinlik (\textit{precision}), duyarlılık (\textit{recall}) ve F1 skorudur:
+\begin{equation}
+  P = \frac{TP}{TP+FP}, \qquad R = \frac{TP}{TP+FN}, \qquad F_1 = \frac{2PR}{P+R}
+  \label{eq:metrikler}
+\end{equation}
+Bu metrikler iki derinlikte ayrı ayrı hesaplanır:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Kusur tespiti:} doğru dosyanın bulunması.
+  \item \textbf{Lokalizasyon:} dosya içindeki doğru satırın ve doğru kusur türünün bulunması.
+\end{itemize}
+Değerlendirmede bu iki derinlik beş basamağa ayrılmıştır (Bölüm~\ref{subsec:kullanilan_yontemler}). Bunlara ek olarak PR başına çalışma süresi de raporlanmıştır.
+
+\subsection{Literatür Analizi}
+\label{subsec:literatur}
+
+Bu bölümde projeyle ilgili çalışmalar altı başlık altında incelenmiştir: kod incelemenin etkisi, statik analiz ve kusur tahmini, derin öğrenme ile kod inceleme otomasyonu, LLM'ler ve ajanlar, zafiyet tespiti ve güvenlik, endüstriyel uygulamalar. Ardından benzer araçlar karşılaştırılmış ve projenin bu çalışmalar arasındaki konumu belirtilmiştir.
+
+\paragraph{Kod incelemenin etkisi.} Modern kod incelemesi üzerine yapılan sistematik bir literatür taramasında 139 çalışma incelenmiştir. Bu taramada önerilen yaklaşımların çoğunlukla inceleyici önerme ve kod kontrolüne destek üzerine yoğunlaştığı, değerlendirmelerin ise büyük ölçüde insan katılımı olmadan çevrimdışı yapıldığı görülmüştür \cite{davila2021}. Bu tarama, kod incelemesine otomatik destek sağlama fikrinin uzun süredir araştırıldığını, ancak önerilen yöntemlerin gerçek kullanım koşullarında yeterince sınanmadığını göstermektedir.
+
+\paragraph{Statik analiz ve kusur tahmini.} Kod incelemesine en eski otomatik destek statik analiz araçlarıdır. Bu araçlar kodu çalıştırmadan, önceden tanımlanmış kurallarla tarar. Johnson ve arkadaşları, geliştiricilerin bu araçları yüksek yanlış alarm oranı ve uyarıların anlaşılmaz sunumu nedeniyle bıraktığını raporlamıştır \cite{johnson2013}. Bu bulgu, otomatik bir inceleyicinin benimsenmesinde \emph{az ama doğru} bulgu üretmenin, yani kesinliğin, belirleyici olduğunu göstermektedir. Değişiklik düzeyinde çalışan \textit{just-in-time} kusur tahmini çalışmaları ise riskli commit'lerin henüz yapılırken işaretlenebileceğini göstermiştir. Ancak bu yaklaşımlar commit'i bir bütün olarak sınıflandırır ve satır düzeyinde konum vermez \cite{kamei2013}.
+
+\paragraph{Derin öğrenme ile kod inceleme otomasyonu.} Bu alandaki çalışmalar, geçmiş kod değişikliklerinden ve bunlara yazılmış inceleme yorumlarından öğrenen modellerle inceleyicinin işinin bir kısmını otomatikleştirmeyi amaçlar. Çalışmalarda üç görev öne çıkar: bir değişikliğin sorunlu olup olmadığını tahmin etmek, değişiklik için inceleme yorumu üretmek ve kodu bu yoruma göre düzeltmek. Tufano ve arkadaşları, yorum üretme ve kodu düzeltme görevlerini derin öğrenme modelleriyle ele alan ilk çalışmalardan birini yapmıştır \cite{tufano2021}. Aynı ekip daha sonra önceden eğitilmiş T5 modelini kullanarak bu görevlerdeki başarımı artırmıştır \cite{tufano2022}. Li ve arkadaşlarının geliştirdiği CodeReviewer modeli ise dokuz programlama dilinden toplanan gerçek değişiklik ve inceleme verisiyle önceden eğitilmiştir. Model, üç görevin üçünde de önceki yöntemleri geride bırakmıştır \cite{li2022}.
+
+Bu çalışmalarda modelin çıktısı serbest metin bir yorum ya da düzeltilmiş koddur. Başarı da bu çıktının insan inceleyicinin yazdığı metne ne kadar benzediğine bakılarak ölçülür. Zhou ve arkadaşları bu yöntemleri karşılaştırmalı olarak değerlendirmiştir. Birebir eşleşme (\textit{exact match}) ve BLEU ölçütlerinin kısmen doğru çıktıları yeterince ödüllendirmediğini göstermiş ve bunların yerine düzenleme ilerlemesi (\textit{Edit Progress}) ölçütünü önermişlerdir \cite{zhou2023ep}. Bu projede ise çıktı bir yorum değil, satırı ve türü belirli bir bulgudur. Bu nedenle başarı metin benzerliğiyle değil, bulgunun doğrudan bir cevap anahtarıyla eşleştirilmesiyle ölçülür.
+
+\paragraph{LLM'ler ve ajanlar.} LLM'lerin yazılım mühendisliğindeki kullanımı son yıllarda hızla yaygınlaşmıştır \cite{hou2024}. Pornprasit ve Tantithamthavorn, LLM tabanlı kod inceleme otomasyonunda ince ayar ile istem mühendisliğini karşılaştırmıştır. En yüksek başarımın ince ayarla elde edildiğini, ince ayar için yeterli veri olmadığında ise az örnekli (\textit{few-shot}) istemin tercih edilmesi gerektiğini bildirmişlerdir \cite{pornprasit2024}. Bu projede de ince ayar için yeterli etiketli veri bulunmadığından model istem tabanlı olarak kullanılmaktadır.
+
+ReAct yaklaşımı, dil modelinin akıl yürütme adımlarını araç kullanımıyla iç içe yürütmesini sağlar. Bu yaklaşımın soru yanıtlama ve doğrulama görevlerinde halüsinasyonu ve hata yayılımını azalttığı gösterilmiştir \cite{yao2023}. Kod incelemeye özgü bir örnek olarak CodeAgent, farklı rollerdeki ajanların iş birliğiyle inceleme yapan ve bir denetçi ajanla konuşmanın asıl görevden sapmasını önleyen çok ajanlı bir çerçeve önermiştir \cite{tang2024codeagent}. Bu projenin doğrulama aşamasındaki ajan da aynı fikri dar bir araç setiyle uygular: değişiklikten önceki ve sonraki dosyayı okuma, tanım ve kullanım arama.
+
+Yerel çalışma kısıtı açısından, Nyamsuren'in çalışmasında 4 bit nicemlenmiş 7B kod modellerinin ayrık GPU'su olmayan bir dizüstü bilgisayarda çalışabildiği, 2 bit nicemlemede ise başarımın belirgin biçimde düştüğü raporlanmıştır \cite{nyamsuren2025}. Bu sonuç, kurum içi donanımda nicemlenmiş açık ağırlıklı modellerin kullanılabileceğini desteklemekle birlikte, model boyutu ile başarım arasındaki dengenin deneysel olarak ölçülmesi gerektiğini de göstermektedir.
+
+\paragraph{Zafiyet tespiti ve güvenlik.} Derin öğrenme tabanlı zafiyet tespit yöntemleri çoğunlukla bir fonksiyonun zafiyet içerip içermediğini sınıflandırır. Chakraborty ve arkadaşları, derin öğrenme tabanlı zafiyet tespit yöntemlerinin başarımının gerçekçi veri kümelerinde yarıdan fazla düştüğünü göstermiş ve bunu veri tekrarı ile model tasarımındaki sorunlara bağlamıştır \cite{chakraborty2022}. LineVul, Transformer tabanlı bir modelle tahmini fonksiyon düzeyinden satır düzeyine indirmiştir \cite{fu2022}. Bu çalışmalar, bir kusurun \emph{nerede} olduğunu göstermenin yalnızca \emph{var} olduğunu söylemekten daha değerli ve daha zor olduğunu ortaya koymaktadır.
+
+Öte yandan LLM'lerin ürettiği kodun kendisi de güvenli değildir. GitHub Copilot ile üretilen programların yaklaşık \%40'ının zafiyet içerdiği raporlanmıştır \cite{pearce2022}. Kod üreten araçlar yaygınlaştıkça PR düzeyinde bağımsız bir denetim katmanına duyulan ihtiyaç da artmaktadır. Ancak LLM tabanlı bir denetim katmanı da yeni bir saldırı yüzeyi oluşturur. Greshake ve arkadaşları, dış kaynaklı metinleri işleyen LLM uygulamalarının bu metinlere gizlenmiş talimatlarla yönlendirilebildiğini (dolaylı istem enjeksiyonu) göstermiştir \cite{greshake2023}. PR açıklamasını ve kodu okuyan bir inceleme ajanı da bu riske açıktır. Bu nedenle bu projedeki doğrulayıcı ajan yalnızca salt okunur araçlarla çalışır.
+
+\paragraph{Endüstride LLM tabanlı kod inceleme.} Cihan ve arkadaşları, LLM tabanlı bir otomatik kod inceleme aracının endüstriyel bir ortamdaki kullanımını incelemiştir. Üretilen yorumların önemli bir kısmının geliştiricilerce dikkate alındığı, ancak PR'ların kapanma süresinin uzadığı ve geliştiricilerin hatalı veya ilgisiz yorumlardan şikâyet ettiği bildirilmiştir \cite{cihan2025practice}. Bu bulgu, statik analiz araçlarında gözlenen sorunun \cite{johnson2013} LLM tabanlı inceleyicilerde de sürdüğünü, yani gürültülü bulguların aracın faydasını azalttığını göstermektedir.
+
+\paragraph{Benzer araçlar ve karşılaştırma.} Akademik çalışmaların yanında, uygulamada kullanılan kod inceleme araçları da bulunmaktadır. Tablo~\ref{tbl:rakip}'de statik analiz araçları, iki açık kaynaklı LLM tabanlı araç ve bir karar modeli, PR Kod Analizi sistemiyle karşılaştırılmıştır. Statik analiz araçları tabloda tek bir grup olarak ele alınmıştır.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Statik analiz araçları} \cite{johnson2013}: Pylint, Bandit ve SonarQube gibi araçlar kodu önceden tanımlanmış kurallarla tarar. Model gerektirmez ve tamamen yerel çalışır. Bulguları dosya ve satır düzeyinde verir, ancak yalnızca kurallarla ifade edilebilen kusurları yakalayabilir ve yanlış alarm oranları yüksektir.
+  \item \textbf{PR-Agent} \cite{pragent}: PR başına tek model çağrısı yapan, serbest metin başlıklı bulgular üreten bir araçtır.
+  \item \textbf{Alibaba Open Code Review (OCR)} \cite{alibabaocr}: Dosyaları gruplayıp depo içinde araçlarla arama yapan, ardından ikinci bir model çağrısıyla yorumlarını eleyen ajan tabanlı bir araçtır.
+  \item \textbf{Jev} \cite{systemone}: ``System One'' olarak adlandırılan tek geçişli karar modellerindendir. PR veya dosya düzeyinde sınıflandırma ve olasılık verebilir, ancak kapalı ağırlıklıdır ve yalnızca bulut API'si üzerinden kullanılabilir. Bu nedenle ürünün parçası olamaz. Karşılaştırmada yalnızca dosya düzeyinde ölçülen ucuz bir taban çizgisi (\textit{baseline}) olarak yer almaktadır.
+\end{itemize}
+Projenin deneysel aşamasında PR-Agent ve Alibaba OCR, PR Kod Analizi ile aynı veri kümesi ve aynı yerel model kullanılarak karşılaştırılmıştır (Bölüm~\ref{subsec:karsilastirmali_analiz}).
+
+\begin{table}[H]
+\centering
+\caption{PR Kod Analizi ile benzer araçların karşılaştırması}
+\label{tbl:rakip}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.0cm}
+  >{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{PR Kod Analizi (bu proje)} & \textbf{Statik analiz araçları} & \textbf{PR-Agent} & \textbf{Alibaba OCR} & \textbf{Jev (taban çizgisi)} \\
+\midrule
+Lisans / dil & Python 3.11; LangChain ve LangGraph & Araca göre değişir; çoğu açık kaynak & MIT, Python & Apache-2.0, Go & Kapalı ağırlık, bulut API \\
+Çalışma biçimi & Tespit + 2 doğrulayıcı ajan + kurallar & Önceden tanımlı kurallar ve kalıp eşleştirme & PR başına 1 model çağrısı & Gruplama + araçlı ajan döngüsü + eleme & Tek geçişli sınıflandırma \\
+Yerel model & Ollama, doğal destek & Model gerekmez, tamamen yerel & Ollama, LiteLLM üzerinden & Ollama \texttt{/v1}, araç çağırma şart & Mümkün değil \\
+Bulgu konumu & Dosya + satır (alıntıyla düzeltilir) & Dosya + satır & Dosya + satır aralığı & Dosya + satır (alıntı eşleşmesiyle) & Yok (yalnızca dosya/PR) \\
+Tür sınıflaması & 74 türlük sabit katalog & Araca özgü kural kimlikleri & Serbest metin başlık & 8 kategori, 4 seviye & Verilen listeye göre \\
+Varsayılan bulgu sınırı & PR başına 6 & Yok & PR başına 3 & Yok & -- \\
+Bulgu doğrulama & Her iddia 2 kez, araçlarla & Yok; kural eşleşmesi doğrudan raporlanır & Yok & Yanlışlığı kanıtlananı eleme & Yok \\
+Yayımlanmış başarım & Projenin kendi veri kümeleri & Yüksek yanlış alarm oranı raporlanmış & Açık kaynak sürüm için yok & Üretici ölçümü, bulut modelleriyle & Kod üzerinde yok \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Projenin konumu.} İncelenen çalışmalar dört boşluğa işaret etmektedir:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item Akademik kod inceleme modelleri serbest metin yorum üretir ve metin benzerliğiyle değerlendirilir. Bulgunun satırı ve türü ayrı ayrı ölçülmez.
+  \item Statik analiz araçları yerel çalışır ve satır verir, ancak yalnızca kurallarla tanımlanabilen kusurları bulabilir ve yüksek yanlış alarm oranı nedeniyle geliştiriciler tarafından sıklıkla bırakılır \cite{johnson2013}.
+  \item Açık kaynaklı LLM tabanlı araçlar bulut modelleri için tasarlanmıştır ve yerel orta boyutlu modellerle başarımları yayımlanmamıştır.
+  \item Az ama doğru bulgu üretmek benimsenme için kritik olduğu halde \cite{johnson2013, cihan2025practice}, bulguların bağımsız olarak doğrulanması nadirdir.
+\end{enumerate}
+PR Kod Analizi sistemi, yerel açık ağırlıklı bir model ile her iddiayı bağımsız bir bağlamda araçlarla iki kez doğrulayan ve sonuçlarını satır ve tür düzeyinde ölçülebilir biçimde veren bir PR analiz boru hattı önererek bu boşlukları hedeflemektedir.
+
+% =====================================================================
+%   BÖLÜM-2: SİSTEM ANALİZİ VE FİZİBİLİTE
+% =====================================================================
+\newpage
+\section{Sistem Analizi ve Fizibilite}
+\label{sec:analiz_fizibilite}
+
+Bu bölümde önce sistemin aşamaları, gereksinimleri, kısıtları ve test veri kümeleri tanıtılmış, ardından projenin yazılım, donanım ve zaman açısından gerçekleştirilebilirliği değerlendirilmiştir.
+
+\subsection{Sistem Analizi}
+\label{subsec:sistem_analizi}
+
+Sistem, GitHub veya Bitbucket Cloud üzerindeki bir deponun açık PR'larını okur. Varsayılan platform GitHub'dır. Her PR için kusur iddiaları üretir ve bu iddiaları doğrular. Yalnızca doğrulanan bulguları PR'ın altına tek bir tablo yorumu olarak yazar. Sistemin genel görünümü Şekil~\ref{fig:blok}'de verilmiştir.
+
+\begin{figure}[H]
+\centering
+\iftoggle{SEKILTIKZ}{\input{figures/blok_semasi}}{\includegraphics[width=\linewidth]{assets/blok_semasi.png}}
+\caption{Sistemin genel blok şeması: PR'ın okunmasından tablo yorumunun yazılmasına kadar olan aşamalar}
+\label{fig:blok}
+\end{figure}
+
+Boru hattı, Şekil~\ref{fig:blok}'de gösterilen yedi aşamadan oluşur:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \texttt{fetch}: Her açık PR'ı bir \emph{vakaya} dönüştürür. Vaka; başlık, açıklama, diff, değişen dosyalar ve kaynak commit'teki depo içeriğinden oluşur.
+  \item \texttt{detect}: Değişen kaynak dosyalarını gerçek satır numaraları, eklenen satır işaretleri ve silinen satırlarla birlikte modele tek çağrıda sunar. Model, kısıtlı bir JSON şemasına uygun en fazla 6 iddia döndürür. Her iddia dosya, satır, tür, başlık, güven değeri ve alıntılanan satırı içerir. Modele gösterilmemiş bir satırı alıntılayan iddia atılır. Alıntı başka bir satırda bulunursa satır numarası düzeltilir.
+  \item \texttt{continue\_review}: İlk okumada en az bir iddia üretilmiş, ancak bazı değişen dosyalar iddia almamışsa bu dosyalar için ikinci bir çağrı yapar.
+  \item \texttt{verify}: Her iddiayı yeni bir bağlamda, salt okunur araçlarla donatılmış bir doğrulayıcı ajana inceletir. Bu aşama iki kez çalışır: birincisinde ajana iddianın katalog adı ve tanımı, ikincisinde yalnızca iddia cümlesi verilir.
+  \item \texttt{rules}: Model gerektirmeyen deterministik kontrolleri \texttt{detect}'ten bağımsız olarak çalıştırır. Dört kural vardır ve Bölüm~\ref{subsubsec:kurallar}'te açıklanmıştır.
+  \item \texttt{publish}: Her iki doğrulamada da kanıtlanan ve güven değeri 0,6 veya üzerinde olan iddiaları, kural bulgularıyla birleştirerek yayımlar.
+  \item \texttt{report} ve \texttt{comment}: Raporu üretir ve PR altına tek bir tablo yorumu yazar.
+\end{enumerate}
+Bu bölümde aşamaların ne yaptığı verilmiştir. Tespit, doğrulama ve yayımlama aşamalarının nasıl çalıştığı Bölüm~\ref{subsec:onerilen_metot}'de ayrıntılı olarak anlatılmıştır.
+
+\paragraph{Fonksiyonel gereksinimler.} Sistem şunları yapabilmelidir:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item Açık PR'ları ve kaynak commit'teki dosyaları okumak.
+  \item Yalnızca değişikliğin eklediği kusurları bulmak.
+  \item Her bulguyu dosya, satır, katalog türü ve seviyesiyle raporlamak.
+  \item Bulguları PR'a tek bir yorum olarak yazmak ve sonraki çalıştırmalarda aynı yorumu güncellemek.
+  \item Bir cevap anahtarı verildiğinde başarımı Denklem~\ref{eq:metrikler}'deki metriklerle ölçmek.
+\end{itemize}
+
+\paragraph{Fonksiyonel olmayan gereksinimler.}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Gizlilik:} Kod hiçbir harici model servisine gönderilmez.
+  \item \textbf{Tekrarlanabilirlik:} Her çalıştırma; model sürümünü, istem özetini (\textit{hash}), bağlam boyutunu ve commit bilgisini bir manifest dosyasına yazar.
+  \item \textbf{Dayanıklılık:} Kısmen başarısız olan bir çalıştırma, yalnızca eksik çağrılar tekrarlanarak tamamlanabilir.
+  \item \textbf{Güvenli yazma:} PR'a yazmadan önce önizleme üretilir. Dal fetch işleminden sonra değişmişse yorum yazılmaz.
+\end{itemize}
+
+Aşamaların girdi ve çıktıları Tablo~\ref{tbl:girdi_cikti}'te verilmiştir.
+
+\begin{table}[H]
+\centering
+\caption{Aşamaların girdi ve çıktıları}
+\label{tbl:girdi_cikti}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Aşama} & \textbf{Girdi} & \textbf{Çıktı} \\
+\midrule
+\texttt{fetch}   & GitHub veya Bitbucket depo adı, API kimlik bilgileri & Vaka dosyası (PR başına bir satır, JSON) \\
+\texttt{detect}  & Vakalar, model adı, bağlam boyutu & PR başına en fazla 6 iddia \\
+\texttt{continue\_review} & Vakalar, ilk okumanın iddiaları & Kalan dosyalardan gelen ek iddialar \\
+\texttt{verify}  & İddialar, depo içeriği (salt okunur) & Her iddia için kanıt, gerekçe ve karar \\
+\texttt{rules}   & Vakalar & Deterministik bulgular \\
+\texttt{publish} & İki doğrulama sonucu ve kural bulguları & Yayımlanan tahminler \\
+\texttt{report}  & Tahminler, varsa cevap anahtarı & Rapor; PR, dosya, konum, aile ve tür düzeyinde P, R, F1 \\
+\texttt{comment} & Rapor & PR altında tek tablo yorumu \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Kısıtlar.} Sistemin çalışmasını belirleyen başlıca kısıtlar şunlardır:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Bağlam sınırı:} Ollama, varsayılan olarak 4\,096 jetonluk bir bağlam penceresi kullanır \cite{ollamafaq} ve bu pencereyi aşan girdi kırpılabilir. Test veri kümelerindeki 154 PR'ın 151'inde tespit isteminin tahmini uzunluğu bu değeri aşmaktadır, en uzun istem ise yaklaşık 7\,650 jetondur. Bu nedenle bağlam boyutu sunucunun varsayılanına bırakılmaz. Tespit, devam ve doğrulama çağrılarının her birinde \texttt{num\_ctx} parametresi 16\,384 olarak gönderilir ve kullanılan değer çalıştırmanın manifest dosyasına yazılır. Böylece en uzun tespit istemi pencerenin yarısından azını kaplar; kalan alan modelin yanıtına ve doğrulayıcının araç çıktılarına kalır.
+  \item \textbf{Büyük PR'lar:} Değişen dosyalar tek çağrıda bütün olarak gönderildiğinden, çok büyük PR'larda bağlam sınırının aşılması bir risktir. Sistem istem uzunluğunu ölçüp kaydeder, ancak sınırı aşan bir PR'ı parçalara bölmez. Bu durum gelecek çalışmalara bırakılmıştır.
+  \item \textbf{Eşleştirme penceresi:} Değerlendirmede bir bulgu, aynı dosyada etiketten en fazla 10 satır uzaktaysa eşleşmiş kabul edilir. Bu değerin gerekçesi Bölüm~\ref{subsec:kullanilan_yontemler}'te verilmiştir.
+\end{itemize}
+
+\paragraph{Test veri kümeleri.} Sistem, ekip tarafından üretilmiş iki sentetik ve deterministik veri kümesiyle geliştirilmiştir:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{halka\_bench:} Django tabanlı çok kiracılı bir faturalama uygulamasıdır. 49 kusurlu/temiz PR çifti ve 12 temiz PR'dan oluşur. Her kusurlu PR'da tek kusur vardır.
+  \item \textbf{zincir\_bench:} asyncio tabanlı bir olay işleme hattıdır. 44 PR'da 26 etiketli kusur bulunur. Bir PR'da birden fazla kusur olabilir ve kusurlar test ve yapılandırma dosyalarında da yer alır. Veri kümesi geliştirme (26 PR) ve ayrılmış test (18 PR) kümelerine bölünmüştür.
+\end{itemize}
+
+Öneri formunda tanımlanan hedeflerin mevcut durumu Tablo~\ref{tbl:gereksinim}'te özetlenmiştir.
+
+\begin{table}[H]
+\centering
+\caption{Öneri formundaki hedeflerin mevcut durumu}
+\label{tbl:gereksinim}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Hedef} & \textbf{Durum} & \textbf{Açıklama} \\
+\midrule
+Kurum içi, açık ağırlıklı model & Tamamlandı & Yalnızca Ollama üzerinden yerel model \\
+Ajan tabanlı analiz & Tamamlandı & Doğrulayıcı, araç kullanan bir ajandır \\
+Bitbucket desteği, tek tablo yorumu & Tamamlandı & Sonraki çalıştırmalarda aynı yorum güncellenir \\
+Yalnızca değişen kodun analizi & Tamamlandı & Kapsam dışı dosyalardaki iddialar atılır \\
+Geniş ve kaliteli PR veri kümesi & Kısmen & İki sentetik veri kümesi (toplam 154 PR); gerçek PR verisi içermez \\
+Satır ve tür düzeyinde P, R, F1 & Tamamlandı & $\pm$10 satır toleransla ölçülmüştür (Bölüm~\ref{sec:sonuclar}) \\
+Dosya düzeyinde P, R, F1 & Tamamlandı & \texttt{file} basamağı olarak eklenmiştir \\
+Çalışma süresi & Tamamlandı & Aşama başına ve PR başına raporlanmıştır \\
+GitHub desteği & Tamamlandı & Varsayılan platformdur; GitHub Actions iş akışı PR açıldığında veya güncellendiğinde incelemeyi başlatır \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Fizibilite}
+\label{subsec:fizibilite}
+
+Projenin gerçekleştirilebilirliği yazılım, donanım ve zaman açısından aşağıda değerlendirilmiştir.
+
+\subsubsection{Yazılım Fizibilitesi}
+\label{subsubsec:yazilim_fizibilitesi}
+
+Sistem Python 3.11 ile yazılmıştır. Model çağrıları LangChain'in Ollama bağlayıcısı (\texttt{langchain-\allowbreak ollama}) üzerinden yapılır, doğrulayıcı ajanın döngüsü ise LangGraph ile bir durum grafiği olarak kurulmuştur \cite{langgraph}. Bağımlılıkların sürümleri sabitlenmiştir, böylece aynı ortam yeniden kurulabilir. GitHub ve Bitbucket istemcileri ile değerlendirme kodu yalnızca standart kütüphaneyi kullanır. Geliştirme aşamasında model çağrılarını izlemek için Langfuse kullanılmış, bu katman son sürümden çıkarılmıştır.
+
+Model sunucusu olarak açık kaynaklı Ollama kullanılır \cite{ollama}. Ollama, açık ağırlıklı modelleri yerel olarak çalıştırır ve istek başına bağlam boyutu ile kısıtlı JSON şeması desteği sunar. Dil modeli, 4 bit nicemlenmiş \texttt{qwen3.8:27b} modelidir (Q4\_K\_M) \cite{qwen38}. PR'lar GitHub REST API \cite{githubapi} veya Bitbucket Cloud REST API \cite{bitbucketapi} ile okunur ve yazılır. Kullanılan bileşenler Tablo~\ref{tbl:yazilim}'te listelenmiştir. Bileşenlerin tamamı ücretsiz ve açık kaynaklıdır veya mevcut bir hizmetin parçasıdır, bu nedenle ek lisans maliyeti yoktur.
+
+\begin{table}[H]
+\centering
+\caption{Yazılım bileşenleri}
+\label{tbl:yazilim}
+\small
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Bileşen} & \textbf{Seçim} & \textbf{Gerekçe} \\
+\midrule
+Programlama dili & Python 3.11 & Yapay zekâ kütüphanelerinin yaygın desteği \\
+Model ve ajan katmanı & LangChain, LangGraph & Ollama bağlantısı, araç çağırma ve ajan döngüsü \\
+Model sunucusu & Ollama & Yerel çalışma, istek başına bağlam, JSON şeması \\
+Dil modeli & \texttt{qwen3.8:27b}, Q4\_K\_M & Açık ağırlıklı, orta boyutlu; nicemlenmiş hâli tek GPU'ya sığar \\
+Sürüm kontrol platformu & GitHub (varsayılan), Bitbucket Cloud & İki platform da aynı arayüzle okunur ve yazılır \\
+Test çerçevesi & pytest & İstemler özetleriyle (\textit{hash}) testlere sabitlenir \\
+Ortam yönetimi & uv & Hızlı ve tekrarlanabilir sanal ortam \\
+Karşılaştırma araçları & PR-Agent, Alibaba OCR & Aynı yerel modelle çalıştırılabilen açık kaynak araçlar \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Donanım Fizibilitesi}
+\label{subsubsec:donanim_fizibilitesi}
+
+Sistemin model dışındaki bileşenleri sıradan bir geliştirme bilgisayarında çalışır. Asıl donanım ihtiyacı, dil modelini barındıran GPU sunucusudur. Geliştirme ve sentetik veri kümeleri üzerindeki deney sürecinde, ek donanım maliyeti oluşturmamak adına Google Colab ve Kaggle (çift T4 veya L4/A100 GPU) ortamlarında ayağa kaldırılan Ollama sunucusu kullanılmış ve bu sunucuya şifreli bir tünel (\texttt{ngrok}) üzerinden erişilmiştir. Kurumsal kullanımda ise aynı Ollama sunucusu hiçbir kod değişikliği gerektirmeden kurum içindeki bir GPU sunucusunda dış ağa kapalı olarak çalışacaktır. Gereksinimler Tablo~\ref{tbl:donanim}'da özetlenmiştir. Belirtilen bellek değerleri yaklaşıktır ve modelin nicemleme düzeyine ve bağlam boyutuna göre değişir.
+
+\begin{table}[H]
+\centering
+\caption{Donanım gereksinimleri (yaklaşık değerler)}
+\label{tbl:donanim}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Bileşen} & \textbf{Gereksinim} & \textbf{Not} \\
+\midrule
+Geliştirme bilgisayarı & 4+ çekirdek CPU, 16 GB RAM & Boru hattı, testler ve raporlama \\
+Model sunucusu (Kurum içi hedef) & Yaklaşık 24 GB veya üzeri VRAM & \texttt{qwen3.8:27b} (Q4\_K\_M) ve 16k bağlam için \\
+Geliştirme / deney GPU ortamı & Google Colab (L4/A100) veya Kaggle (2$\times$T4, 32 GB VRAM) & Şifreli tünel ile erişim; yalnızca sentetik veri deneylerinde, ücretsiz/düşük maliyetli \\
+Ağ & GitHub veya Bitbucket API erişimi & Kurum içi kullanımda model sunucusu dış ağa bağlanmaz \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Zaman Fizibilitesi (Gantt)}
+\label{subsubsec:zaman_fizibilitesi}
+
+Projenin zaman planı Şekil~\ref{fig:gantt}'de verilmiştir. Gri çubuklar Ara Rapor 1'e kadar tamamlanan iş paketlerini, beyaz çubuklar Ara Rapor 1'den sonraki iş paketlerini, kesikli çizgi ise Ara Rapor 2'nin teslim tarihini gösterir.
+
+\begin{figure}[H]
+\centering
+\iftoggle{SEKILTIKZ}{\input{figures/gantt}}{\includegraphics[width=\linewidth]{assets/gantt.png}}
+\caption{Projenin Gantt diyagramı (28 Eylül 2026 -- 4 Aralık 2026)}
+\label{fig:gantt}
+\end{figure}
+
+\paragraph{Ara Rapor 1'e kadar tamamlanan iş paketleri.} İP2--İP4 kapsamında tespit, doğrulama, kural ve Bitbucket aşamaları Ekim 2026'da geliştirilmiştir. İP1 kapsamında iki test veri kümesi hazırlanmış ve literatür taraması yapılmıştır. İP5 kapsamında PR-Agent, Alibaba OCR ve karar modelleri incelenmiş; İP6 kapsamında Ara Rapor 1 hazırlanmıştır.
+
+\paragraph{Ara Rapor 1'den sonraki iş paketleri.}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{İP7:} Test veri kümelerini yerel olarak boru hattına yükleyen bir dönüştürücü yazılmış, değerlendirmeye dosya düzeyinde metrik ve PR başına süre ölçümü eklenmiştir.
+  \item \textbf{İP8:} PR Kod Analizi, PR-Agent ve Alibaba OCR aynı yerel model, aynı bağlam boyutu ve aynı değerlendirici ile karşılaştırılmıştır. Jev, dosya düzeyinde bir taban çizgisi olarak eklenmiştir. Sonuçlar Bölüm~\ref{subsec:karsilastirmali_analiz}'de verilmiştir.
+  \item \textbf{İP9:} Tespit ve doğrulama akışı LangChain ve LangGraph üzerine taşınmış, güven eşiğinin kesinlik ve duyarlılık üzerindeki etkisi ölçülmüştür (Bölüm~\ref{subsec:performans_analizi}). Birden çok kusur içeren PR'larda duyarlılık, sistemin geliştirilmesi gereken yönü olmaya devam etmektedir.
+  \item \textbf{İP10, İP11:} Ara Rapor 2 hazırlanmıştır. Final raporu, poster ve video çalışmaları sürmektedir.
+\end{itemize}
+\paragraph{İş bölümü.} İş paketlerinin ekip üyeleri arasındaki dağılımı Tablo~\ref{tbl:is_bolumu}'de verilmiştir.
+
+\begin{table}[H]
+\centering
+\caption{İş paketlerinin ekip üyelerine göre dağılımı}
+\label{tbl:is_bolumu}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{İş paketi} & \textbf{İçerik} & \textbf{Sorumlu} \\
+\midrule
+İP1 & Literatür taraması ve test veri kümeleri & Muhammed DURMAZ \\
+İP2 & Tespit boru hattı & Birlikte \\
+İP3 & Doğrulayıcı ajan ve kural katmanı & Birlikte \\
+İP4 & Bitbucket entegrasyonu ve tablo yorumu & Birlikte \\
+İP5 & Rakip araç incelemesi & Hakan Vehbi DEMİR \\
+İP6 & Ara Rapor 1 & Birlikte \\
+İP7 & Veri kümesi yükleyici, dosya düzeyi metrik ve süre ölçümü & Birlikte \\
+İP8 & Karşılaştırmalı deneyler & Hakan Vehbi DEMİR \\
+İP9 & Ajan ve istem iyileştirmeleri & Birlikte \\
+İP10 & Ara Rapor 2 & Birlikte \\
+İP11 & Final raporu, poster ve video & Birlikte \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Teslim tarihleri bölüm takvimine göre belirlenmiştir: Ara Rapor 1 için 6 Kasım 2026, Ara Rapor 2 için 4 Aralık 2026.
+
+% =====================================================================
+%   BÖLÜM-3: SİSTEM TASARIMI
+% =====================================================================
+\newpage
+\section{Sistem Tasarımı}
+\label{sec:tasarim}
+
+Bu bölümde önerilen metodun iç yapısı, kullanılan veri kümeleri ve değerlendirme ölçütleri açıklanmıştır. Aşamaların genel akışı Bölüm~\ref{subsec:sistem_analizi}'de verildiğinden burada her aşamanın nasıl çalıştığına odaklanılmıştır.
+
+\subsection{Önerilen Metot}
+\label{subsec:onerilen_metot}
+
+Dil modelleri kod incelemesinde sık sık yanlış alarm (\textit{false positive}) ve halüsinasyon üretir. Önerilen metot bu soruna karşı tespit ile doğrulamayı ayırır. Tespit aşaması şüphelerini serbestçe bildirir, ardından her iddia iki farklı soruyla bağımsız olarak doğrulanır. Yalnızca iki doğrulamada da kanıtlanan iddialar yayımlanır. Bu ilke raporda iki soru mutabakatı (\textit{two-question consensus}) olarak adlandırılmıştır.
+
+Şekil~\ref{fig:blok}'deki yedi aşamadan beşi bu metodu oluşturur: \texttt{detect}, \texttt{continue\_review}, \texttt{verify}, \texttt{rules} ve \texttt{publish}. Diğer ikisi PR'ı okuyan (\texttt{fetch}) ve sonucu yazan (\texttt{report}, \texttt{comment}) aşamalardır. \texttt{verify} aşaması iki kez çalıştığı için Bölüm~\ref{sec:sonuclar}'teki ablasyon tablolarında iki ayrı satırda gösterilmiştir.
+
+Bütün model çağrılarında \texttt{qwen3.8:27b} (Q4\_K\_M) modeli, 16\,384 jeton bağlam, 0 sıcaklık ve sabit tohum değeri (7) kullanılır. Modelin düşünme modu kapalıdır. Her çalıştırmanın manifest dosyasına model adı, model derlemesinin özeti, nicemleme düzeyi ve istem özeti yazılır.
+
+\subsubsection{Tespit İstemi ve Yanıt Biçimi}
+\label{subsubsec:istem}
+
+Tespit istemi, bütün depolar için aynı olan bir sistem mesajı ile PR'a özgü bir kullanıcı mesajından oluşur. Sistem mesajının bölümleri sırasıyla şunlardır:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item Görev tanımı ve kodun nasıl gösterildiğinin açıklaması.
+  \item 74 kusur türünün adı ve birer cümlelik tanımı.
+  \item Değişikliğin nasıl okunacağı: silinen denetimler, dosyalar arası uyumsuzluklar, test ve yapılandırma dosyaları.
+  \item Neyin bildirilmeyeceği: başka yere taşınmış denetimler, yalnızca tehlikeli görünen kod, biçim ve tercih konuları.
+  \item Yanıt biçimi.
+\end{enumerate}
+Kullanıcı mesajında PR'ın başlığı ve açıklaması ile değişen kaynak dosyalarının tamamı yer alır. Satırlar gerçek numaralarıyla yazılır, eklenen satırlar \texttt{+}, silinen satırlar \texttt{-} ile işaretlenir. Mesajın sonuna, değişikliğin tanımladığı adlar hakkında depodan sayılarak çıkarılan kısa bilgiler eklenir. Örneğin yeni bir adın depoda hiç kullanılmadığı burada belirtilir.
+
+Yanıt, JSON şemasıyla kısıtlanır. Her iddia sırasıyla dosya, satır, tür, başlık, güven değeri ve alıntı alanlarını içerir. Tür alanı 74 adla sınırlı olduğundan model katalog dışında bir ad üretemez. İstem, modelden emin olmadığı şüpheleri de düşük güven değeriyle bildirmesini ister, çünkü eleme işi sonraki aşamaya bırakılmıştır.
+
+Yanıttaki her alıntı, modele gösterilen satırlarla karşılaştırılır. Alıntı belirtilen satırdaysa iddia aynen kalır. Dosyada başka bir tek satırda bulunuyorsa satır numarası düzeltilir. Gösterilen hiçbir satırda yoksa iddia atılır.
+
+\subsubsection{Devam Okuması}
+\label{subsubsec:devam}
+
+Model, birden fazla kusur içeren PR'larda ilk bulgudan sonra durabilir. \texttt{continue\_review} aşaması bu nedenle ilk okumada iddia almamış değişen dosyaları ikinci bir çağrıyla yeniden inceletir. Çağrıda aynı içerik gönderilir, kayda geçmiş iddialar ve kalan dosyalar sona eklenir. İlk okumada hiç iddia üretilmemişse ikinci çağrı yapılmaz.
+
+\subsubsection{Doğrulayıcı Ajan}
+\label{subsubsec:dogrulayici}
+
+Her iddia, tespit konuşmasından bağımsız yeni bir bağlamda incelenir. Ajanın akışı Şekil~\ref{fig:dogrulayici}'te, adımları Yarı Kod~\ref{alg:dogrulayici}'de verilmiştir.
+
+\begin{figure}[H]
+\centering
+\input{figures/dogrulayici}
+\caption{Doğrulayıcı ajanın bir iddia için izlediği döngü}
+\label{fig:dogrulayici}
+\end{figure}
+
+Ajanın altı salt okunur aracı vardır: dosyanın değişiklikten sonraki hâlini okuma, önceki hâlini okuma, bir adın tanımını bulma, kullanımlarını bulma, metin arama ve dosya listeleme. Ajan bir iddia için en fazla dört araç çağrısı yapabilir.
+
+Yarı Kod~\ref{alg:dogrulayici} üç adımdan oluşur: ajan önce kanıt toplar, sonra kararını verir, en son gösterdiği kanıtın gerçekten kodda bulunup bulunmadığı denetlenir. Son adımı model değil, program yapar.
+
+\begin{lstlisting}[caption={Doğrulayıcı ajanın bir iddiayı incelemesi},label={alg:dogrulayici},numbers=none,columns=fullflexible,keepspaces=true,morecomment={[l]{\#}}]
+DOĞRULA(iddia, soru):
+
+  # 1. adım: Kanıt topla
+  mesajlar = iddia + soru + iddianın çevresindeki satırlar
+  en fazla 4 araç çağrısı yapılana kadar tekrarla:
+      model bir araç seçer (örneğin dosya oku, metin ara)
+      model araç istemiyorsa döngüden çık
+      aracı çalıştır, sonucunu mesajlara ekle
+
+  # 2. adım: Karar ver
+  kanıt, gerekçe, karar = model(mesajlar)
+
+  # 3. adım: Kanıtı denetle
+  eğer karar "unsettled" ise:
+      sonuç = "unsettled"
+  değilse, gösterilen kanıt kodda o satırda bulunuyorsa:
+      sonuç = karar        # "established" veya "contradicted"
+  değilse:
+      sonuç = "unsettled"  # kanıtı olmayan karar geçersizdir
+\end{lstlisting}
+
+Yanıt şemasında alanların sırası bilinçli seçilmiştir. Ajan önce iddianın doğru olması için kodda neyin bulunması gerektiğini, sonra dayandığı satırları ve gerekçesini, en son kararını yazar. Karar önce yazılsaydı gerekçe yalnızca verilmiş kararı savunurdu. İstem ayrıca hatayı ortaya çıkaran somut bir girdi veya olay sırası ister. Karar üç değerden biridir: \texttt{established} (kanıtlandı), \texttt{contradicted} (çürütüldü) ve \texttt{unsettled} (belirsiz).
+
+Doğrulama iki farklı soruyla yapılır:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item Ada göre doğrulama (\texttt{named}): Ajana iddia cümlesiyle birlikte türün katalogdaki adı ve tanımı verilir. Soru, değişikliğin bu türden bir kusuru gerçekten ekleyip eklemediğidir.
+  \item Konuma göre doğrulama (\texttt{located}): Tür adı ve tanımı verilmez. Ajan yalnızca iddia cümlesini, dosyayı ve satırı görür ve cümlenin anlattığı sorunun orada bulunup bulunmadığına karar verir.
+\end{itemize}
+İkinci sorunun amacı, iddiaya uymayan bir tür adının kararı etkilemesini önlemektir.
+
+\subsubsection{Deterministik Kurallar}
+\label{subsubsec:kurallar}
+
+Bazı kusurlar model kullanılmadan, değişikliğin kendisine bakılarak bulunabilir. Bu amaçla Tablo~\ref{tbl:kurallar}'de verilen dört kural uygulanır. Kurallar yalnızca değişikliğin eklediği veya sildiği satırlara bakar.
+
+\begin{table}[H]
+\centering
+\caption{Deterministik kurallar}
+\label{tbl:kurallar}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X l@{}}
+\toprule
+Kural & Ne zaman bulgu üretir & Atanan tür \\
+\midrule
+\texttt{config.off-value} & Ayar dosyasında bir sınır veya koruma \texttt{0}, \texttt{None}, \texttt{False} gibi kapalı bir değere çekildiğinde & \texttt{unsafe\_default} \\
+\texttt{config.string-list} & Birden çok değer bekleyen bir ayara ayraçlı tek bir metin yazıldığında & \texttt{unsafe\_default} \\
+\texttt{test.weakened} & Bir test dosyasında silinen \texttt{assert} satırları eklenenlerden fazla olduğunda & \texttt{missing\_assertion} \\
+\texttt{secret.literal} & Bir parola, anahtar veya jeton dosyaya doğrudan yazıldığında (örnek dosyalar hariç) & \texttt{hardcoded\_credential} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Yayımlama ve Eşik Değerleri}
+\label{subsubsec:yayin}
+
+Bir model iddiasının yayımlanması için iki doğrulamanın da \texttt{established} kararı vermesi ($E_{named} \land E_{located}$) gerekir. Aynı dosyada birbirine en fazla 5 satır uzaklıktaki iddialardan yalnızca güveni en yüksek olan tutulur. Kural bulguları, yakınında yayımlanmış bir model bulgusu yoksa eklenir. Son olarak güven değeri 0,6'nın altında kalan bulgular elenir. Kullanılan değerler ve seçilme biçimleri Tablo~\ref{tbl:esikler}'da özetlenmiştir.
+
+\begin{table}[H]
+\centering
+\caption{Eşik değerleri ve seçilme gerekçeleri}
+\label{tbl:esikler}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Parametre & Değer & Gerekçe \\
+\midrule
+Güven eşiği & 0,6 & Duyarlılığı korumak için seçilmiştir; etkisi Tablo~\ref{tbl:esik_tarama}'te incelenmiştir \\
+PR başına iddia sınırı & 6 & Doğrulama aşaması eleme yaptığı için 3'ten 6'ya çıkarılmıştır \\
+Araç çağrısı bütçesi & 4 & Tasarım kararı; iddia başına süreyi sınırlar \\
+İddia çevresindeki satırlar & $\pm$12 & Tasarım kararı; ajan daha fazlasını araçlarla okuyabilir \\
+Kanıt satırı payı & $\pm$3 & Tasarım kararı; küçük satır kaymalarını hoş görür \\
+Aynı yer sayılma uzaklığı & 5 satır & Tasarım kararı; yakın iddialar tek yorumda toplanır \\
+Kural bulgusunun güveni & 0,9 & Olasılık değildir; eşiğin kuralları elememesi için yüksek tutulmuştur \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Güven eşiği için geliştirme sırasında 0,8 ve 0,6 değerleri denenmiştir. O sırada kullanılan sürümle Halka veri kümesinde eşik 0,8'den 0,6'ya indirildiğinde doğru bulgu sayısı 41'den 44'e, yanlış alarm sayısı 3'ten 9'a çıkmış, Zincir geliştirme alt kümesinde ise sonuç değişmemiştir. İstem, modelden şüphelerini düşük güvenle bildirmesini istediği için 0,8 eşiği iki doğrulamadan da geçmiş bazı doğru bulguları elemektedir. Bu nedenle kesinlikten ödün verilerek duyarlılığı artıran 0,6 değeri seçilmiştir. Nihai sürümde eşiğin 0,6 ile 0,9 arasındaki etkisi Bölüm~\ref{subsec:performans_analizi}'de ayrıca ölçülmüştür.
+
+\subsubsection{Kusur Kataloğu ve Seviyeler}
+\label{subsubsec:katalog}
+
+Bölüm~\ref{subsec:amac_kapsam}'de tanıtılan 76 türlük katalog (Tablo~\ref{tbl:katalog}) değerlendirmede de kullanılır: \texttt{type} basamağı bu 76 türle, \texttt{family} basamağı ise türlerin gruplandığı 17 aileyle çalışır.
+
+\subsection{Materyal ve Veri Kümesi}
+\label{subsec:materyal_veri}
+
+Sistemin başarımını farklı zorluk düzeylerinde nesnel olarak ölçmek amacıyla ekip tarafından üretilmiş, deterministik ve etiketli iki sentetik veri kümesi kullanılmıştır. İki veri kümesi, birbirini tamamlayan farklı inceleme senaryolarını sınamak üzere tasarlanmıştır. Bu veri kümelerinde elde edilen sonuçlar Bölüm~\ref{sec:sonuclar}'te verilmiştir.
+
+\subsubsection{Halka Veri Kümesi}
+
+Halka (\texttt{halka\_bench}), Django tabanlı çok kiracılı (\textit{multi-tenant}) bir faturalama ve abonelik yönetim uygulamasıdır. Toplam 110 PR'dan oluşur: 49 kusurlu/temiz ikiz çifti ve 12 bağımsız temiz PR. Kusurlu PR'lardan birinin etiketi puanlama dışıdır; bu PR nötr sayılır. Değerlendirme bu nedenle 48 kusurlu ve 61 temiz PR üzerinden yapılır.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item Odak noktası: Her kusurlu PR'da tam olarak bir etiketli kusur bulunur ve kusurların çoğu ana uygulama kodundadır (OWASP Top 10 güvenlik açıkları, iş mantığı hataları, eşzamanlılık ve kaynak yönetimi kusurları).
+  \item Negatif kontrol: 61 temiz PR (özellikle kusurlu PR'ların hatasız ikizleri), sistemlerin yanlış alarm üretme eğilimini ölçmek için kullanılır.
+\end{itemize}
+
+\subsubsection{Zincir Veri Kümesi}
+
+Zincir (\texttt{zincir\_bench}), Python \texttt{asyncio} tabanlı bir olay işleme (\textit{event streaming}) hattıdır. Halka veri kümesinin tek başına ölçemediği iki senaryoyu sınamak için oluşturulmuştur: (i) bir PR içinde birden fazla kusur bulunduğunda sistemin ilk bulguda durmadan tüm kusurları yakalayıp yakalayamadığı ve (ii) kusurlar yalnızca ana kodda değil test ve yapılandırma dosyalarında da yer aldığında sistemin doğruluğu. Toplam 44 PR ve 26 etiketli kusur içeren bu veri kümesi, aşırı uyumu (\textit{overfitting}) önlemek amacıyla iki alt kümeye bölünmüştür:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item Geliştirme alt kümesi (26 PR): 8 kusurlu PR (birden fazla dosyaya yayılan toplam 16 kusur etiketi) ve 18 temiz PR'dan oluşur. Sistemin istem tasarımı ve doğrulama kuralları bu alt küme üzerinde geliştirilmiştir.
+  \item Ayrılmış test alt kümesi (18 PR): 6 kusurlu PR (toplam 10 kusur etiketi) ve 12 temiz PR'dan oluşur. Geliştirme sırasında yapılan iyileştirmelerin yalnızca geliştirme kümesine ezber yapmadığını doğrulamak için ayrı tutulmuştur. İstem tasarımı ve kurallar geliştirme alt kümesi üzerinde hazırlanmıştır.
+\end{itemize}
+
+\subsection{Değerlendirme Ölçütleri}
+\label{subsec:kullanilan_yontemler}
+
+Tüm araç ve aşamalar aynı değerlendirme cetveli üzerinde beş basamakta puanlanmıştır:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \texttt{pr\_binary}: PR düzeyinde ikili sınıflandırma ($TP$: Kusurlu PR'a en az 1 bulgu üretildi; $FP$: Temiz PR'a bulgu üretildi; $FN$: Kusurlu PR'a hiç bulgu üretilmedi).
+  \item \texttt{file}: Kusurun bulunduğu dosyanın doğru tespiti (satır toleransı sınırsız).
+  \item \texttt{location}: Doğru dosya içinde $\pm 10$ satır tolerans aralığında kusurlu bloğun yakalanması.
+  \item \texttt{family}: Kusurun 17 aileden doğru olanına sınıflandırılması.
+  \item \texttt{type}: 76 türlük katalogda kusur türünün tam isabetle etiketlenmesi.
+\end{enumerate}
+
+Her bulgu en fazla bir etiketle, her etiket en fazla bir bulguyla eşleşir; en yakın çift önce eşleştirilir. Her basamakta Denklem~\ref{eq:metrikler}'deki Kesinlik ($P$), Duyarlılık ($R$) ve F1 formülleri uygulanmış, ayrıca her PR için çalışma süresi ölçülmüştür. Raporda \texttt{family} dışındaki basamakların sonuçları verilmiştir.
+
+\texttt{pr\_binary} bulgunun yerine bakmaz; yalnızca aracın kusurlu PR'ı işaretleyip işaretlemediğini gösterir. Yanlış dosyayı gösteren bir bulgu bu basamakta doğru sayılabilir, \texttt{file} ve \texttt{location} basamaklarında ise yanlış alarm olarak sayılır. Bu nedenle Bölüm~\ref{subsec:karsilastirmali_analiz}'de PR düzeyindeki sonuç, doğru dosyanın gösterilmesi şartıyla da ayrıca verilmiştir.
+
+\subsubsection{Satır Toleransının Gerekçesi}
+
+Etiketler çoğunlukla 1--4 satırlık dar aralıkları gösterir. Aynı kusur ise fonksiyonun başında, hatalı çağrıda veya eksik denetimin olması gereken yerde işaretlenebilir ve bu konumların hepsi inceleyiciyi doğru yere götürür. $\pm 10$ satır, işaretin aynı kod bloğunda kalmasını hedefleyen bir değer olarak seçilmiştir. Bu seçimin etkisi, satır sınırı koymayan \texttt{file} basamağı ile \texttt{location} basamağı karşılaştırılarak görülebilir. Halka'da ve Zincir geliştirme alt kümesinde iki basamağın F1 değerleri, konum üreten bütün araçlarda aynıdır (Tablo~\ref{tbl:karsilastirma_halka} ve Tablo~\ref{tbl:karsilastirma_zincir_dev}). Ayrılmış test alt kümesinde ise önerilen sistemin ve PR-Agent'ın birer bulgusu doğru dosyada, ancak 10 satırdan uzaktadır; bu nedenle \texttt{file} F1 değerleri (0,706 ve 0,421) \texttt{location} F1 değerlerinden (0,588 ve 0,316) yüksektir. Araçların sıralaması iki basamakta da aynıdır.
+
+\subsubsection{Güven Aralıkları}
+
+Etiket sayısı az olduğundan (ayrılmış test kümesinde 10) tek bir oran yanıltıcı olabilir. Bu nedenle nihai sistemin kesinlik ve duyarlılık değerleri \%95 Wilson güven aralığıyla birlikte verilmiştir \cite{wilson1927}. $n$ gözlemde $k$ başarı için $\hat{p}=k/n$ ve $z=1{,}96$ olmak üzere aralık şöyledir:
+\begin{equation}
+  \frac{\hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}
+  \label{eq:wilson}
+\end{equation}
+
+\subsubsection{Jev Taban Çizgisinin Ölçümü}
+
+Jev, PR'daki her değişen dosya için yalnızca o dosyanın diff parçası ve dosya yolu verilerek çalıştırılmıştır \cite{systemone}. Her dosyaya iki evet/hayır sorusu sorulmuştur: değişikliğin işlevsel bir kusur ekleyip eklemediği ve bir güvenlik zafiyeti ekleyip eklemediği. Model her soru için bir olasılık döndürür. İki olasılıktan büyük olanı 0,5 veya üzerindeyse dosya kusurlu sayılmış ve o dosya için tek bir bulgu yazılmıştır. Eşik veri kümelerine göre ayarlanmamış, soru metinleri sonuçlar görülmeden sabitlenmiş ve model sürümü (\texttt{jev-1.14.0}) sabit tutulmuştur. Jev satır ve kusur türü üretmediği için yalnızca \texttt{pr\_binary} ve \texttt{file} basamaklarında puanlanmıştır.
+
+% =====================================================================
+%   BÖLÜM-4: DENEYSEL SONUÇLAR
+% =====================================================================
+\newpage
+\section{Deneysel Sonuçlar}
+\label{sec:sonuclar}
+
+Bu bölümde önce önerilen sistemin aşama bazlı sonuçları, ardından diğer araçlarla karşılaştırması verilmiştir. Önerilen sistemin deneyleri Ollama sunucusu üzerinde \texttt{qwen3.8:27b} (Q4\_K\_M, 16\,384 jeton bağlam) modeliyle yürütülmüştür. Sıcaklık 0, tohum değeri sabittir.
+
+\subsection{Performans Analizi (Ablasyon Deneyleri)}
+\label{subsec:performans_analizi}
+Tespit, devam, iki doğrulama, kural ve yayımlama adımlarının başarıma katkısını nesnel olarak ortaya koymak amacıyla Halka Veri Kümesi ve Zincir Geliştirme Alt Kümesi üzerinde aşama bazlı ablasyon analizi gerçekleştirilmiştir.
+
+Tablo~\ref{tbl:ablasyon_halka}, 110 PR'lık Halka Veri Kümesi üzerindeki ablasyon sonuçlarını göstermektedir.
+
+\begin{table}[H]
+\centering
+\caption{Halka Veri Kümesi (110 PR) Boru Hattı Ablasyon Analizi}
+\label{tbl:ablasyon_halka}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X c c c c r@{}}
+\toprule
+\textbf{Aşama} & \textbf{Bulgu} & \textbf{pr\_binary} & \textbf{location (Konum)} & \textbf{type (Tür)} & \textbf{Süre} \\
+ & & \textbf{P / R / F1} & \textbf{P / R / F1} & \textbf{P / R / F1} & \\
+\midrule
+1. Tespit (\texttt{detect}) & 101 & 0,57 / 0,96 / 0,71 & 0,46 / 0,96 / 0,62 & 0,42 / 0,88 / 0,56 & 822,3 s \\
+2. Devam (\texttt{cont}) & 101 & 0,57 / 0,96 / 0,71 & 0,46 / 0,96 / 0,62 & 0,42 / 0,88 / 0,56 & 63,1 s \\
+3. Doğrulama: Ad (\texttt{named}) & 62 & 0,75 / 0,96 / 0,84 & 0,74 / 0,96 / 0,84 & 0,66 / 0,85 / 0,75 & 3.273,6 s \\
+4. Doğrulama: Konum (\texttt{located}) & 65 & 0,74 / 0,96 / 0,84 & 0,71 / 0,96 / 0,81 & 0,63 / 0,85 / 0,73 & 2.711,4 s \\
+5. Kurallar (\texttt{rules}) & 2 & 1,00 / 0,04 / 0,08 & 1,00 / 0,04 / 0,08 & 0,50 / 0,02 / 0,04 & $<$ 0,1 s \\
+\midrule
+\textbf{6. Nihai Yayın (\texttt{publish})} & \textbf{57} & \textbf{0,80 / 0,94 / 0,87} & \textbf{0,79 / 0,94 / 0,86} & \textbf{0,72 / 0,85 / 0,78} & \textbf{6.870,4 s} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tablo~\ref{tbl:ablasyon_zincir_dev}, çok kusurlu ve çok dosyalı yapıya sahip Zincir Geliştirme Alt Kümesi (26 PR, 16 kusur etiketi) üzerindeki ablasyon sonuçlarını özetlemektedir.
+
+\begin{table}[H]
+\centering
+\caption{Zincir Geliştirme Alt Kümesi (26 PR) Boru Hattı Ablasyon Analizi}
+\label{tbl:ablasyon_zincir_dev}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X c c c c r@{}}
+\toprule
+\textbf{Aşama} & \textbf{Bulgu} & \textbf{pr\_binary} & \textbf{location (Konum)} & \textbf{type (Tür)} & \textbf{Süre} \\
+ & & \textbf{P / R / F1} & \textbf{P / R / F1} & \textbf{P / R / F1} & \\
+\midrule
+1. Tespit (\texttt{detect}) & 20 & 0,50 / 0,88 / 0,64 & 0,50 / 0,63 / 0,56 & 0,40 / 0,50 / 0,44 & 266,4 s \\
+2. Devam (\texttt{cont}) & 20 & 0,50 / 0,88 / 0,64 & 0,50 / 0,63 / 0,56 & 0,40 / 0,50 / 0,44 & 80,5 s \\
+3. Doğrulama: Ad (\texttt{named}) & 11 & 0,83 / 0,63 / 0,71 & 0,73 / 0,50 / 0,59 & 0,64 / 0,44 / 0,52 & 510,9 s \\
+4. Doğrulama: Konum (\texttt{located}) & 13 & 0,67 / 0,75 / 0,71 & 0,62 / 0,50 / 0,55 & 0,54 / 0,44 / 0,48 & 481,3 s \\
+5. Kurallar (\texttt{rules}) & 3 & 1,00 / 0,38 / 0,55 & 1,00 / 0,19 / 0,32 & 1,00 / 0,19 / 0,32 & $<$ 0,1 s \\
+\midrule
+\textbf{6. Nihai Yayın (\texttt{publish})} & \textbf{13} & \textbf{0,83 / 0,63 / 0,71} & \textbf{0,77 / 0,63 / 0,69} & \textbf{0,69 / 0,56 / 0,62} & \textbf{1.339,1 s} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tablo~\ref{tbl:ablasyon_zincir_holdout}, genelleme başarımını ölçmek için ayrı tutulan Zincir Ayrılmış Test Alt Kümesi (18 PR, 10 kusur etiketi) üzerindeki sonuçları vermektedir.
+
+\begin{table}[H]
+\centering
+\caption{Zincir Ayrılmış Test Alt Kümesi (18 PR) Sonuçları}
+\label{tbl:ablasyon_zincir_holdout}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X c c c c r@{}}
+\toprule
+\textbf{Aşama / Sistem} & \textbf{Bulgu} & \textbf{pr\_binary} & \textbf{location (Konum)} & \textbf{type (Tür)} & \textbf{Süre} \\
+ & & \textbf{P / R / F1} & \textbf{P / R / F1} & \textbf{P / R / F1} & \\
+\midrule
+1. Tespit (\texttt{detect}) & 19 & 0,38 / 0,83 / 0,53 & 0,37 / 0,70 / 0,48 & 0,21 / 0,40 / 0,28 & 211,5 s \\
+2. Devam (\texttt{cont}) & 19 & 0,38 / 0,83 / 0,53 & 0,37 / 0,70 / 0,48 & 0,21 / 0,40 / 0,28 & 113,9 s \\
+3. Doğrulama: Ad (\texttt{named}) & 7 & 0,80 / 0,67 / 0,73 & 0,71 / 0,50 / 0,59 & 0,43 / 0,30 / 0,35 & 498,4 s \\
+4. Doğrulama: Konum (\texttt{located}) & 10 & 0,38 / 0,50 / 0,43 & 0,40 / 0,40 / 0,40 & 0,30 / 0,30 / 0,30 & 501,2 s \\
+5. Kurallar (\texttt{rules}) & 1 & 1,00 / 0,17 / 0,29 & 1,00 / 0,10 / 0,18 & 1,00 / 0,10 / 0,18 & $<$ 0,1 s \\
+\midrule
+\textbf{6. Nihai Yayın (\texttt{publish})} & \textbf{7} & \textbf{0,80 / 0,67 / 0,73} & \textbf{0,71 / 0,50 / 0,59} & \textbf{0,57 / 0,40 / 0,47} & \textbf{1.325,0 s} \\
+\midrule
+Jev (taban çizgisi)$^\dagger$          & 3  & 0,67 / 0,33 / 0,44 & \textemdash & \textemdash & 19,3 s \\
+\bottomrule
+\end{tabularx}
+\par\vspace{6pt}
+\footnotesize
+\raggedright
+$^\dagger$ Jev satır ve tür üretmediğinden konum ve tür basamakları boştur. Dosya (\texttt{file}) basamağında P / R / F1 değerleri 0,67 / 0,20 / 0,31'dir. Süre, 18 PR için bulut API yanıt sürelerinin toplamıdır.
+\end{table}
+
+Veri kümelerindeki etiket sayısı sınırlı olduğundan nihai yayının sonuçları Tablo~\ref{tbl:guven}'te \%95 Wilson güven aralıklarıyla verilmiştir.
+
+\begin{table}[H]
+\centering
+\caption{Nihai yayının \%95 güven aralıkları (köşeli parantez içinde)}
+\label{tbl:guven}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l l l@{}}
+\toprule
+\textbf{Veri kümesi} & \textbf{Basamak} & \textbf{Kesinlik} & \textbf{Duyarlılık} \\
+\midrule
+Halka (48 etiket) & location & 45/57 = 0,79 [0,67--0,88] & 45/48 = 0,94 [0,83--0,98] \\
+ & type & 41/57 = 0,72 [0,59--0,82] & 41/48 = 0,85 [0,73--0,93] \\
+\midrule
+Zincir geliştirme (16 etiket) & location & 10/13 = 0,77 [0,50--0,92] & 10/16 = 0,63 [0,39--0,82] \\
+ & type & 9/13 = 0,69 [0,42--0,87] & 9/16 = 0,56 [0,33--0,77] \\
+\midrule
+Zincir ayrılmış test (10 etiket) & location & 5/7 = 0,71 [0,36--0,92] & 5/10 = 0,50 [0,24--0,76] \\
+ & type & 4/7 = 0,57 [0,25--0,84] & 4/10 = 0,40 [0,17--0,69] \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Halka veri kümesinde aralıklar görece dardır. Ayrılmış test kümesinde ise konum duyarlılığı 0,24 ile 0,76 arasında olabilir. Bu nedenle ayrılmış test sonuçları kesin bir başarım değeri olarak değil, sistemin yeni PR'lardaki davranışına ilişkin bir gösterge olarak okunmalıdır. Aynı PR'daki kusurlar birbirinden tam bağımsız olmadığı için gerçek belirsizlik bu aralıklardan daha geniş olabilir.
+
+\paragraph{Güven eşiğinin etkisi.} Bu rapordaki ana sonuçlar 0,6 güven eşiğiyle elde edilmiştir. Eşiğin etkisini görmek için yayımlama adımı, üç veri kümesinde aynı model çıktıları üzerinde farklı eşiklerle yinelenmiştir (Tablo~\ref{tbl:esik_tarama}).
+
+\begin{table}[H]
+\centering
+\caption[Güven eşiğinin nihai yayına etkisi]{Güven eşiğinin nihai yayına etkisi. D / Y / K: konum düzeyinde doğru bulgu, yanlış alarm ve kaçan kusur sayısı}
+\label{tbl:esik_tarama}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l ccc ccc ccc@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Halka (48 etiket)}} & \multicolumn{3}{c}{\textbf{Zincir geliştirme (16)}} & \multicolumn{3}{c@{}}{\textbf{Zincir ayrılmış test (10)}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+\textbf{Eşik} & D / Y / K & konum F1 & PR F1 & D / Y / K & konum F1 & PR F1 & D / Y / K & konum F1 & PR F1 \\
+\midrule
+0,60 & 45 / 12 / 3 & 0,857 & 0,865 & 10 / 3 / 6 & 0,690 & 0,714 & 5 / 2 / 5 & 0,588 & 0,727 \\
+0,70 & 43 / 7 / 5 & 0,878 & 0,887 & 10 / 3 / 6 & 0,690 & 0,714 & 5 / 2 / 5 & 0,588 & 0,727 \\
+0,75 & 43 / 6 / 5 & \textbf{0,887} & \textbf{0,896} & 10 / 2 / 6 & 0,714 & 0,714 & 5 / 2 / 5 & 0,588 & 0,727 \\
+0,80 & 41 / 6 / 7 & 0,863 & 0,872 & 10 / 1 / 6 & \textbf{0,741} & \textbf{0,769} & 5 / 1 / 5 & \textbf{0,625} & \textbf{0,800} \\
+0,85 & 41 / 5 / 7 & 0,872 & 0,872 & 8 / 1 / 8 & 0,640 & \textbf{0,769} & 5 / 1 / 5 & \textbf{0,625} & \textbf{0,800} \\
+0,90 & 30 / 1 / 18 & 0,759 & 0,759 & 6 / 1 / 10 & 0,522 & 0,667 & 3 / 0 / 7 & 0,462 & 0,500 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Eşiğin 0,75 veya 0,80'e çıkarılması konum F1 skorunu hem Halka'da hem Zincir geliştirme alt kümesinde yükseltmiştir. Bu iki küme birlikte ele alındığında (64 etiket) en yüksek konum F1 skoru 0,75 eşiğinde elde edilmiştir: 0,6'ya göre yanlış alarm 15'ten 8'e inmiş, doğru bulgu 55'ten 53'e düşmüş, F1 skoru 0,821'den 0,848'e çıkmıştır. Ayrılmış test alt kümesinde 0,75 eşiği sonucu değiştirmemiş, 0,80 eşiği bir yanlış alarmı elemiştir. 0,90 eşiği ise üç kümede de doğru bulguların önemli bir kısmını elemektedir. Farklar az sayıda bulguya dayandığından ve eşik, seçildiği veriler üzerinde değerlendirildiğinden bu sonuçlar kesin bir üstünlük olarak değil, 0,75--0,80 aralığının yeni verilerle sınanması gerektiğini gösteren bir bulgu olarak yorumlanmalıdır.
+
+\subsection{Karşılaştırmalı Analiz (Temel Çizgiler)}
+\label{subsec:karsilastirmali_analiz}
+
+Önerilen sistem (tablolarda kod deposundaki adıyla \texttt{prdetect}), endüstride ve açık kaynak dünyasında öne çıkan doğrudan rakipleriyle (\textbf{Alibaba Open Code Review} ve \textbf{Qodo PR-Agent v0.50.0}), dosya düzeyindeki karar modeli taban çizgisiyle (\textbf{Jev System One}) ve kural tabanlı deterministik araçlarla (\textbf{Ruff + Pyright}) aynı veri kümelerinde ve aynı değerlendirme cetveliyle karşılaştırılmıştır. Alibaba OCR ve PR-Agent, önerilen sistemle aynı yerel modelle çalıştırılmıştır. PR-Agent'ın iyileştirme öneren \texttt{improve} komutu değil, kusur arayan \texttt{review} komutu kullanılmıştır. Bu iki araç bağlam boyutunu kendisi göndermediği için boyut, sunucunun \texttt{OLLAMA\_CONTEXT\_LENGTH} ayarıyla belirlenmiştir. Jev ise kendi kapalı ağırlıklı modeliyle bulut API'si üzerinden çalıştırılmıştır.
+
+Tablo~\ref{tbl:karsilastirma_halka}, Halka Veri Kümesi (110 PR) üzerindeki karşılaştırma sonuçlarını ve çalışma sürelerini sunmaktadır.
+
+\begin{table}[H]
+\centering
+\caption{Halka Veri Kümesi (110 PR: 48 Kusurlu, 61 Temiz, 1 Nötr) Karşılaştırmalı Performans Matrisi}
+\label{tbl:karsilastirma_halka}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X c c c c c r@{}}
+\toprule
+\textbf{Sistem / Araç} & \textbf{Bulgu} & \textbf{pr\_binary} & \textbf{file} & \textbf{location} & \textbf{type} & \textbf{PR Ort.} \\
+ & & \textbf{F1} & \textbf{F1} & \textbf{F1} & \textbf{F1} & \textbf{Süre} \\
+\midrule
+\textbf{prdetect (Önerilen)} & \textbf{57} & \textbf{0,865} & \textbf{0,857} & \textbf{0,857} & \textbf{0,781} & \textbf{62,46 s} \\
+Alibaba OCR \cite{alibabaocr} & 89 & 0,811 & 0,628 & 0,628 & \textemdash* & 110,73 s \\
+Qodo PR-Agent \cite{pragent} & 64 & 0,743 & 0,696 & 0,696 & \textemdash* & 35,64 s \\
+Jev (System One)$^\dagger$ & 27 & 0,595 & 0,587 & \textemdash & \textemdash & 0,55 s \\
+Statik Analiz (Ruff+Pyright) & 20 & 0,344 & 0,324 & 0,324 & 0,206 & 0,01 s \\
+\bottomrule
+\end{tabularx}
+\par\vspace{6pt}
+\footnotesize
+\raggedright
+* Alibaba OCR ve Qodo PR-Agent serbest metin inceleme yorumu ürettiklerinden kapalı bir kusur türü (type) sınıflandırmasını desteklememektedir.\\
+$^\dagger$ Jev, bulut API'si üzerinden (\texttt{jev-1.14.0}) dosya düzeyinde koşturulmuş ve diğer araçlarla aynı cetvelle puanlanmıştır. Satır ve tür üretmediğinden \texttt{location} ve \texttt{type} hücreleri boştur. Süre, ağ gecikmesini de içeren API yanıt süresidir.
+\end{table}
+
+Tablo~\ref{tbl:karsilastirma_zincir_dev}, çok kusurlu Zincir Geliştirme Alt Kümesi (26 PR) üzerindeki karşılaştırmalı sonuçları göstermektedir. Bu alt kümede PR düzeyinde en yüksek F1 skorunu PR-Agent (0,800) almış, onu Alibaba OCR (0,750) ve önerilen sistem (0,714) izlemiştir. PR-Agent kusurlu 8 PR'ın tamamını işaretlemiş, ancak temiz 18 PR'ın 4'ünde yanlış alarm üretmiş ve 16 kusurun 8'ini bulabilmiştir. Dosya ve konum düzeyinde önerilen sistem 0,690 ile öndedir; onu 0,533 ile PR-Agent ve 0,516 ile Alibaba OCR izlemektedir.
+
+\begin{table}[H]
+\centering
+\caption{Zincir Geliştirme Alt Kümesi (26 PR: 8 Kusurlu, 16 Kusur Etiketi) Karşılaştırmalı Performans Matrisi}
+\label{tbl:karsilastirma_zincir_dev}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X c c c c c r@{}}
+\toprule
+\textbf{Sistem / Araç} & \textbf{Bulgu} & \textbf{pr\_binary} & \textbf{file} & \textbf{location} & \textbf{type} & \textbf{PR Ort.} \\
+ & & \textbf{F1} & \textbf{F1} & \textbf{F1} & \textbf{F1} & \textbf{Süre} \\
+\midrule
+\textbf{prdetect (Önerilen)} & \textbf{13} & \textbf{0,714} & \textbf{0,690} & \textbf{0,690} & \textbf{0,621} & \textbf{51,50 s} \\
+Alibaba OCR \cite{alibabaocr} & 15 & 0,750 & 0,516 & 0,516 & \textemdash* & 113,59 s \\
+Qodo PR-Agent \cite{pragent} & 14 & 0,800 & 0,533 & 0,533 & \textemdash* & 40,74 s \\
+Jev (System One)$^\dagger$ & 6 & 0,571 & 0,273 & \textemdash & \textemdash & 0,93 s \\
+Statik Analiz (Ruff+Pyright) & 6  & 0,200 & 0,091 & 0,091 & 0,000 & 0,01 s \\
+\bottomrule
+\end{tabularx}
+\par\vspace{6pt}
+\footnotesize
+\raggedright
+* Alibaba OCR ve Qodo PR-Agent serbest metin inceleme yorumu ürettiklerinden kapalı bir kusur türü (type) sınıflandırmasını desteklememektedir.\\
+$^\dagger$ Jev, bulut API'si üzerinden (\texttt{jev-1.14.0}) dosya düzeyinde koşturulmuş ve diğer araçlarla aynı cetvelle puanlanmıştır. Satır ve tür üretmediğinden \texttt{location} ve \texttt{type} hücreleri boştur. Süre, ağ gecikmesini de içeren API yanıt süresidir.
+\end{table}
+
+\paragraph{Farklı eşiklerde karşılaştırma.} Önerilen sistem yalnızca güven değeri 0,6 ve üzerindeki bulguları yayımlar; Tablo~\ref{tbl:karsilastirma_halka} ve Tablo~\ref{tbl:karsilastirma_zincir_dev}'da ise Alibaba OCR'nin bütün bulguları sayılmıştır. Bu farkın sonucu etkileyip etkilemediğini görmek için Alibaba OCR'nin bulguları, aracın kendi verdiği önem derecesine göre süzülmüştür. Tablo~\ref{tbl:suzme} bu sonuçları önerilen sistemin üç güven eşiğiyle ve PR-Agent ile yan yana verir; ayrılmış test alt kümesi de karşılaştırmaya eklenmiştir. PR-Agent'ın \texttt{review} çıktısında bulgu başına puan veya önem derecesi bulunmadığından bu araç süzülememiştir.
+
+\begin{table}[H]
+\centering
+\caption[Araçların farklı eşiklerde karşılaştırılması]{Araçların farklı eşiklerde karşılaştırılması. D / Y / K: konum düzeyinde doğru bulgu, yanlış alarm ve kaçan kusur sayısı; orta+: orta ve üzeri; yüksek+: yüksek ve kritik}
+\label{tbl:suzme}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l ccc ccc ccc@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Halka (48 etiket)}} & \multicolumn{3}{c}{\textbf{Zincir geliştirme (16)}} & \multicolumn{3}{c@{}}{\textbf{Zincir ayrılmış test (10)}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+\textbf{Sistem} & D / Y / K & konum & PR & D / Y / K & konum & PR & D / Y / K & konum & PR \\
+ & & F1 & F1 & & F1 & F1 & & F1 & F1 \\
+\midrule
+prdetect, 0,60 & 45 / 12 / 3 & 0,857 & 0,865 & 10 / 3 / 6 & 0,690 & 0,714 & 5 / 2 / 5 & 0,588 & 0,727 \\
+prdetect, 0,75 & 43 / 6 / 5 & 0,887 & 0,896 & 10 / 2 / 6 & 0,714 & 0,714 & 5 / 2 / 5 & 0,588 & 0,727 \\
+prdetect, 0,80 & 41 / 6 / 7 & 0,863 & 0,872 & 10 / 1 / 6 & 0,741 & 0,769 & 5 / 1 / 5 & 0,625 & 0,800 \\
+\midrule
+Alibaba, tümü & 43 / 46 / 5 & 0,628 & 0,811 & 8 / 7 / 8 & 0,516 & 0,750 & 1 / 6 / 9 & 0,118 & 0,308 \\
+Alibaba, orta+ & 41 / 29 / 7 & 0,695 & 0,820 & 7 / 4 / 9 & 0,519 & 0,800 & 1 / 5 / 9 & 0,125 & 0,333 \\
+Alibaba, yüksek+ & 32 / 7 / 16 & 0,736 & 0,753 & 6 / 0 / 10 & 0,545 & 0,769 & 1 / 4 / 9 & 0,133 & 0,364 \\
+\midrule
+PR-Agent & 39 / 25 / 9 & 0,696 & 0,743 & 8 / 6 / 8 & 0,533 & 0,800 & 3 / 6 / 7 & 0,316 & 0,571 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mevcut cevap anahtarlarıyla konum düzeyinde önerilen sistem üç kümede de ve üç eşikte de en yüksek F1 skorunu almıştır. Halka'da 0,80 eşiğiyle Alibaba OCR'nin orta ve üzeri bulguları aynı sayıda kusuru (41) yakalamakta, ancak yanlış alarm sayısı önerilen sistemde 6, Alibaba OCR'de 29 olmaktadır. Alibaba OCR'nin yalnızca yüksek ve kritik bulguları yayımlandığında yanlış alarm 46'dan 7'ye inmekte, buna karşılık kaçan kusur 5'ten 16'ya çıkmaktadır. PR düzeyinde ise sonuç kümeye göre değişmektedir: önerilen sistem Halka'da ve ayrılmış testte önde, Zincir geliştirme alt kümesinde Alibaba OCR'nin (orta ve üzeri) ve PR-Agent'ın gerisindedir. Ayrılmış testte yalnızca 10 etiket bulunduğundan bu kümedeki farklar bir iki bulguyla değişebilir.
+
+\paragraph{Doğru dosya şartıyla PR düzeyi.} PR düzeyinde kusurlu bir PR'a herhangi bir dosyada bulgu yazılması yeterlidir. Tablo~\ref{tbl:dogru_dosya}, Tablo~\ref{tbl:suzme}'deki koşular için PR düzeyi F1 skorunu bir de kusurun etiketlendiği dosyanın gösterilmesi şartıyla verir. Bu hesapta kusurlu PR'ı işaretleyen ancak etiketli dosyaların hiçbirini göstermeyen araç, o PR'ı kaçırmış sayılır.
+
+\begin{table}[H]
+\centering
+\caption[Doğru dosya şartıyla PR düzeyi sonuçları]{Doğru dosya şartıyla PR düzeyi sonuçları. İşaretlenen: bulgu yazılan kusurlu PR sayısı; doğru dosya: bunlardan etiketli dosyanın gösterildiği PR sayısı; şartlı F1: doğru dosya şartıyla PR F1}
+\label{tbl:dogru_dosya}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l l c c c c@{}}
+\toprule
+\textbf{Veri kümesi} & \textbf{Sistem} & \textbf{İşaretlenen} & \textbf{Doğru dosya} & \textbf{PR F1} & \textbf{Şartlı F1} \\
+\midrule
+Halka & prdetect, 0,60 & 45 / 48 & 45 & 0,865 & 0,865 \\
+ & Alibaba OCR & 43 / 48 & 43 & 0,811 & 0,811 \\
+ & PR-Agent & 39 / 48 & 39 & 0,743 & 0,743 \\
+\midrule
+Zincir geliştirme & prdetect, 0,60 & 5 / 8 & 5 & 0,714 & 0,714 \\
+ & Alibaba OCR & 6 / 8 & 5 & 0,750 & 0,667 \\
+ & PR-Agent & 8 / 8 & 6 & 0,800 & 0,667 \\
+\midrule
+Zincir ayrılmış test & prdetect, 0,60 & 4 / 6 & 4 & 0,727 & 0,727 \\
+ & Alibaba OCR & 2 / 6 & 1 & 0,308 & 0,167 \\
+ & PR-Agent & 4 / 6 & 4 & 0,571 & 0,571 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Halka'da üç araç da işaretlediği kusurlu PR'ların tamamında doğru dosyayı göstermiştir; bu kümedeki \texttt{file} F1 farkı yanlış dosyadan değil, fazladan üretilen bulgulardan ve kaçırılan kusurlardan kaynaklanmaktadır. Zincir geliştirme alt kümesinde önerilen sistemin skoru değişmezken PR-Agent 0,800'den, Alibaba OCR 0,750'den 0,667'ye inmektedir. Bu alt kümede yalnızca 8 kusurlu PR bulunduğundan ve hesap cevap anahtarındaki dosyalara dayandığından aradaki fark bir iki PR ile değişebilir.
+
+% =====================================================================
+%   BÖLÜM-5: SONUÇ VE TARTIŞMA
+% =====================================================================
+\newpage
+\section{Sonuç ve Tartışma}
+\label{sec:sonuc_tartisma}
+
+Elde edilen deneysel bulgular, otomatik kod inceleme sistemlerinde büyük dil modellerinin kullanımı ve mimari tasarım tercihleri açısından aşağıdaki değerlendirmelere olanak vermektedir.
+
+\paragraph{1. PR Düzeyi ile Dosya Düzeyi Arasındaki Fark:}
+Halka veri kümesinde Alibaba OCR ve Qodo PR-Agent, PR düzeyinde (\texttt{pr\_binary}) sırasıyla 0,811 ve 0,743 F1 skoruna ulaşmıştır. Dosya düzeyinde (\texttt{file}) bu değerler 0,628'e ve 0,696'ya inmektedir (Tablo~\ref{tbl:karsilastirma_halka}). Farkın nedeni sayım biçimidir: PR düzeyinde kusurlu bir PR'a en az bir bulgu yazılması yeterlidir ve aynı PR'daki yanlış bulgular sayılmaz. Dosya düzeyinde ise her yanlış bulgu ayrı bir yanlış alarmdır. Önerilen sistemin F1 skoru iki düzeyde birbirine yakındır (0,865 ve 0,857). Zincir geliştirme alt kümesinde de benzer bir tablo görülmektedir: iki araç PR düzeyinde önerilen sistemi geçmiş (0,750 ve 0,800'e karşı 0,714), dosya düzeyinde ise önerilen sistemin gerisinde kalmıştır (Tablo~\ref{tbl:karsilastirma_zincir_dev}).
+
+\paragraph{2. Yanlış Alarm Sayıları:}
+Alibaba OCR Halka'daki 48 kusurun 43'ünü bulmuştur; bu, önerilen sistemden (45) iki eksiktir. Buna karşılık ürettiği 89 bulgunun 46'sı yanlış alarmdır ve dosya kesinliği 0,48'dir. PR-Agent 39 kusur bulmuş, 25 yanlış alarm üretmiştir (kesinlik 0,61); yanlış alarmı Alibaba OCR'den azdır, ancak 9 kusuru kaçırmıştır. Önerilen sistemde yanlış alarm sayısı 12, kesinlik 0,79'dur.
+
+\paragraph{3. Doğrulama Aşamasının Etkisi:}
+Önerilen sistemin yanlış alarm sayısını düşüren, tespit aşaması değil doğrulama aşamasıdır. Önerilen sistemin tespit aşaması tek başına 101 bulgu üretir; bu sayı Alibaba OCR'nin ürettiği 89 bulguya yakındır. İki sorulu doğrulama ($E_{named} \land E_{located}$) ve yayımlama adımları bulgu sayısını 57'ye indirmiştir. Bu 44'lük net azalmanın 43'ü yanlış alarm, 1'i doğru bulgudur. Böylece yanlış alarm sayısı 55'ten 12'ye düşmüş, konum kesinliği 0,46'dan 0,79'a çıkmıştır. Bunun bedeli duyarlılığın 0,96'dan 0,94'e inmesidir. Güven eşiğinin 0,6'dan 0,75'e çıkarılması yanlış alarmları daha da azaltabilmektedir (Tablo~\ref{tbl:esik_tarama}). Yanlış alarmlar, geliştiricilerin otomatik analiz araçlarını kullanmama nedenlerinden biri olarak gösterildiğinden \cite{johnson2013} bu ödünleşim inceleme aracı için uygun bulunmuştur.
+
+\paragraph{4. Statik Analizin Yeri:}
+Ruff ve Pyright gibi statik analiz araçları PR başına 0,01 saniye gibi ihmal edilebilir sürelerde deterministik sonuçlar vermektedir. Ancak sözdizimsel ve tip düzeyinde çalıştıkları için PR bağlamındaki iş mantığı, eşzamanlılık ve mimari kusurları yakalamada duyarlılıkları \%23 düzeyinde kalmaktadır. Bu sonuç, statik analizin dil modeli tabanlı ajanların yerine değil, boru hattının kural katmanı (\texttt{rules}) olarak tamamlayıcı biçimde konumlandırılmasını desteklemektedir.
+
+\paragraph{5. Jev Taban Çizgisinin Yeri:}
+Tek geçişli karar modeli Jev, Halka Veri Kümesinde dosya düzeyinde 0,81 kesinliğe ulaşmış, ancak duyarlılığı 0,46'da kalmıştır. Yani işaretlediği dosyalarda çoğunlukla haklıdır, fakat kusurlu dosyaların yarısından fazlasını kaçırmaktadır. Kusurların dosyalar arasına yayıldığı ve test ile yapılandırma dosyalarında da bulunduğu Zincir Geliştirme Alt Kümesinde dosya düzeyi F1 skoru 0,273'e düşmüştür (Tablo~\ref{tbl:karsilastirma_zincir_dev}). Yalnızca tek bir dosyanın diff parçasını gören bir model, deponun geri kalanıyla kurulan bağları değerlendirememektedir. Buna karşılık Jev'in PR başına süresi bir saniyenin altında kalmış ve 154 PR'lık ölçümün toplam maliyeti yaklaşık 0,01 ABD doları olmuştur. Jev bulutta, diğer araçlar yerel sunucuda çalıştığından bu süreler doğrudan karşılaştırılamaz. Bu sonuçlar Jev'in hızlı bir ön tarama sinyali olarak kullanılabileceğini, ancak satır ve tür üretmediği için ajan tabanlı doğrulamanın yerini tutamayacağını göstermektedir.
+
+\paragraph{6. Sınırlılıklar:}
+Sonuçlar yorumlanırken beş nokta göz önünde bulundurulmalıdır. Birincisi, iki veri kümesi de ekip tarafından üretilmiş sentetik veridir ve yalnızca Python projelerini kapsar; gerçek depolardaki başarım farklı olabilir. İkincisi, ayrılmış test kümesi 18 PR ve 10 etiketten oluşur ve tabloda tek bir koşunun sonucu verilmiştir, dolayısıyla güven aralıkları geniştir (Tablo~\ref{tbl:guven}). Üçüncüsü, bağlam penceresini aşacak büyüklükteki PR'lar sınanmamıştır. Dördüncüsü, araçların sonuçları koşudan koşuya değişebilmektedir ve Alibaba OCR'nin önem dereceleri, önerilen sistemin 0,6 güven eşiğinin birebir karşılığı değildir. Beşincisi, kusursuz sayılan bazı PR'larda cevap anahtarında yer almayan gerçek kusurlar bulunabilir. Bunu sınamak için Alibaba OCR ile PR-Agent'ın aynı yerde ortak işaretlediği etiketsiz bulgular kod üzerinde incelenmiş ve 17 PR'ın 8'inde etiketlenmemiş bir kusur doğrulanmıştır. Örneğin birinde zaman aşımı hatası \texttt{except PipelineError} dalında yakalanmamakta, birinde ise tekrar üretilebilir olması gereken bir değer, süreçten sürece değişen \texttt{hash()} ile hesaplanmaktadır. Önerilen sistemin etiketsiz 17 bulgusu da aynı biçimde incelenmiş; bunlardan 3'ünün gerçek kusur olduğu görülmüş, biri önceki incelemede bulunmayan yeni bir kusur çıkmıştır. Doğrulanan toplam 9 kusur anahtara eklendiğinde Halka ve Zincir geliştirme alt kümesinde önerilen sistem konum düzeyinde önde kalmakta, ayrılmış testte ise PR-Agent (0,545) önerilen sistemi (0,6 eşiğinde 0,500) geçmektedir. Diğer araçların tek başına işaretlediği bulgular incelenmediğinden bu hesap tam değildir; yine de ayrılmış testteki sıralamanın kesin olmadığını göstermektedir.
+
+\paragraph{Gelecek Çalışmalar:}
+Projenin devamında aşağıdaki çalışmalar yapılabilir:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item Çok büyük diff içeren PR'lar için dosya bazlı dinamik pencereleme geliştirilmesi.
+  \item Yayımlama eşiğinin 0,75--0,80 aralığına çıkarılmasının yeni ve daha geniş bir veri kümesinde sınanması.
+  \item Bulguların güven değerlerinin karar modelleriyle (ör. GLiNER2.5-Decide) olasılıksal olarak kalibre edilmesi.
+  \item Sistemin sentetik veri kümeleri dışında gerçek PR'lar üzerinde ve daha fazla etiketle sınanması.
+\end{itemize}
+
+% =====================================================================
+%   KAYNAKÇA
+% =====================================================================
+\newpage
+\renewcommand{\refname}{Kaynakça}
+\phantomsection
+\addcontentsline{toc}{section}{Kaynakça}
+\bibliographystyle{unsrtnat}
+\bibliography{kaynaklar}
+
+% =====================================================================
+%   EKLER
+% =====================================================================
+\newpage
+\appendix
+\section{Ekler}
+\label{sec:ekler}
+
+\paragraph{Video bağlantısı / QR kodu.} Final raporunda eklenecektir.
+
+\end{document}

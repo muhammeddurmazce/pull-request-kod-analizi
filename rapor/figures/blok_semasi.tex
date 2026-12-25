@@ -1,0 +1,49 @@
+% Sistemin genel blok şeması (TikZ). ArgeTemplate.tex içinden \input ile çağrılır.
+% PNG karşılığı: assets/blok_semasi.png (scripts/make_figures.py)
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    font=\small,
+    asama/.style={draw, rounded corners=2pt, align=center, text width=2.9cm,
+                  minimum height=1.25cm, fill=acikgri},
+    dis/.style={draw, align=center, text width=2.9cm, minimum height=1.25cm},
+    llm/.style={draw, dashed, rounded corners=6pt, align=center, text width=2.8cm,
+                minimum height=1.4cm},
+    ok/.style={-{Stealth[length=2.2mm]}, thick},
+    kesik/.style={-{Stealth[length=2mm]}, dashed},
+    etiket/.style={font=\scriptsize, align=center}
+  ]
+  % --- Üst sıra: girdi ve tespit ---
+  \node[dis]   (bb)   at (0,0)     {\textbf{GitHub / Bitbucket}\\açık PR'lar};
+  \node[asama] (fetch) at (3.7,0)  {\textbf{fetch}\\PR $\rightarrow$ vaka\\(diff + değişen dosyalar)};
+  \node[asama] (det)  at (7.4,0)   {\textbf{detect}\\PR başına tek çağrı\\en fazla 6 iddia};
+  \node[asama] (cont) at (11.1,0)  {\textbf{continue\_review}\\iddiasız kalan\\dosyalar için 2. okuma};
+
+  % --- Alt sıra: doğrulama ve yayın ---
+  \node[asama] (ver)  at (11.1,-4.4) {\textbf{verify} $\times$2\\salt okunur araçlarla\\(ad ve konum)};
+  \node[asama] (pub)  at (7.4,-4.4)  {\textbf{publish}\\iki doğrulayıcı onayı\\güven $\ge$ 0,6};
+  \node[asama] (rep)  at (3.7,-4.4)  {\textbf{report}\\JSON / metin rapor};
+  \node[asama] (com)  at (0,-4.4)    {\textbf{comment}\\PR altına\\tek tablo yorumu};
+
+  % --- Yan bileşenler ---
+  \node[asama] (rules) at (5.55,-2.2) {\textbf{rules}\\deterministik kontroller};
+  \node[llm]   (oll)   at (14.6,-2.2) {\textbf{Ollama}\\yerel açık ağırlıklı LLM\\(yerel / tünelli GPU)};
+  \node[draw, dashed, align=center, text width=6.6cm, minimum height=1cm]
+        (eval) at (5.55,-6.7) {\textbf{Değerlendirme:} cevap anahtarı ile eşleştirme,\\PR / dosya / konum / aile / tür düzeyinde P, R, F1};
+
+  % --- Akış okları ---
+  \draw[ok] (bb) -- (fetch);
+  \draw[ok] (fetch) -- (det);
+  \draw[ok] (det) -- (cont);
+  \draw[ok] (cont) -- (ver);
+  \draw[ok] (ver) -- (pub);
+  \draw[ok] (pub) -- (rep);
+  \draw[ok] (rep) -- (com);
+  \draw[ok] (com) -- node[etiket, left] {bulgu\\tablosu} (bb);
+  \draw[ok] (fetch.south) |- (rules.west);
+  \draw[ok] (rules.east) -| (pub.north);
+  \draw[kesik] (oll.north) |- (cont.east);
+  \draw[kesik] (oll.south) |- (ver.east);
+  \draw[kesik] (oll.north) |- ([yshift=5mm]det.north) -- (det.north);
+  \draw[kesik] (rep.south) -- (rep.south |- eval.north);
+\end{tikzpicture}%
+}

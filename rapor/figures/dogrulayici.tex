@@ -1,0 +1,30 @@
+% Doğrulayıcı ajanın döngüsü (TikZ). ArgeTemplate.tex içinden \input ile çağrılır.
+\resizebox{0.95\linewidth}{!}{%
+\begin{tikzpicture}[
+    font=\small,
+    kutu/.style={draw, rounded corners=2pt, align=center, text width=3.3cm,
+                 minimum height=1.3cm, fill=acikgri},
+    dis/.style={draw, align=center, text width=3.3cm, minimum height=1.3cm},
+    ok/.style={-{Stealth[length=2.2mm]}, thick},
+    etiket/.style={font=\scriptsize, align=center}
+  ]
+  % --- Üst sıra: girdi, model turu, araçlar ---
+  \node[dis]  (iddia) at (0,0)     {İddia ve çevresindeki\\$\pm$12 satır};
+  \node[kutu] (tur)   at (5.2,0)   {Model turu\\araç çağır veya\\aramayı bitir};
+  \node[kutu] (arac)  at (12,0)  {Salt okunur araçlar\\dosya oku, tanım ve\\kullanım bul, metin ara};
+  % --- Alt sıra: yanıt, kanıt denetimi, karar ---
+  \node[kutu] (yanit) at (5.2,-3)  {Şemalı son yanıt\\gereken, kanıt,\\gerekçe, karar};
+  \node[kutu] (denet) at (12,-3) {Kanıt denetimi\\alıntı, belirtilen satırın\\$\pm$3 çevresinde mi?};
+  \node[dis]  (kesin) at (12,-6) {\texttt{established} veya\\\texttt{contradicted}};
+  \node[dis]  (belir) at (5.2,-6)  {\texttt{unsettled}\\iddia yayımlanmaz};
+  % --- Oklar ---
+  \draw[ok] (iddia) -- (tur);
+  \draw[ok] ([yshift=3mm]tur.east) -- node[etiket, above] {araç çağrısı} ([yshift=3mm]arac.west);
+  \draw[ok] ([yshift=-3mm]arac.west) -- node[etiket, below] {sonuç\\(en fazla 4 çağrı)} ([yshift=-3mm]tur.east);
+  \draw[ok] (tur) -- node[etiket, left] {çağrı yok veya\\bütçe bitti} (yanit);
+  \draw[ok] (yanit) -- node[etiket, above] {kesin karar} (denet);
+  \draw[ok] (yanit) -- node[etiket, left] {belirsiz} (belir);
+  \draw[ok] (denet) -- node[etiket, right] {evet} (kesin);
+  \draw[ok] (denet.south west) -- node[etiket, above, sloped] {hayır} (belir.north east);
+\end{tikzpicture}%
+}

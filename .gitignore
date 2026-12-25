@@ -1,0 +1,21 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+venv
+.env
+
+# Cases fetched from Bitbucket (the repositories' code), their cache, and the answer keys.
+data/
+
+# Written by the stages.
+runs/
+reports/
+
+*.ipynb
+colab_a100_ollama.py
+
+repolar/
+repo/
+data/
+stock_bench/
+zincir_repo_olusturma/
